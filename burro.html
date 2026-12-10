@@ -9,11 +9,12 @@
 :root{--navy:#102b42;--green:#00ce75}
 *{box-sizing:border-box}
 body{margin:0;background:#0b1d2c;color:#fff;font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh;display:grid;place-items:center;padding:16px}
-.wrap{width:min(720px,100%);text-align:center}
+.wrap{width:min(460px,100%);text-align:center}
 h1{margin:0 0 6px;font-size:28px}
 p{margin:0 0 18px;color:#b7c6d3}
-.stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4)}
-video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage{position:relative;aspect-ratio:4/3;max-height:72vh;margin:0 auto;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.badge[hidden]{display:none}
 .badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;transition:background .3s}
 .badge.on{background:var(--green);color:var(--navy)}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -26,8 +27,7 @@ button[hidden]{display:none}
 <body>
 <div class="wrap">
   <h1>Filtro do burro</h1>
-  <p>Abra a câmera e faça um <b>L</b> com a mão (polegar e indicador abertos, os outros dedos fechados). O burro aparece na sua cara.</p>
-  <div class="stage"><video id="v" playsinline muted></video><canvas id="cv"></canvas><span class="badge" id="badge">Câmera desligada</span></div>
+  <div class="stage" id="stage"><video id="v" playsinline muted></video><canvas id="cv"></canvas><span class="badge" id="badge" hidden>Modo burro ativado!</span></div>
   <div class="btns"><button id="bOn" disabled>Abrir câmera</button><button class="sec" id="bFoto" hidden>Tirar foto</button></div>
   <div id="st">Carregando o detector de mão e rosto…</div>
 </div>
@@ -99,18 +99,20 @@ function loop(){
       lCont=temL?lCont+1:0;if(lCont>=3)ate=t+1500;
       const fr=rosto.detectForVideo(v,t+1);
       const ativo=t<ate;desenhar(fr.detections||[],ativo,W,H);
-      const bd=$('badge');bd.textContent=ativo?'Modo burro ativado!':(temL?'Segura o L…':'Faça um L com a mão');bd.classList.toggle('on',ativo);
+      const bd=$('badge');bd.hidden=!ativo;bd.classList.toggle('on',ativo);
     }catch(e){}
   }
   requestAnimationFrame(loop);
 }
 async function abrir(){
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
-    v.srcObject=stream;await v.play();ligado=true;$('bOn').textContent='Desligar câmera';$('bFoto').hidden=false;$('st').textContent='';requestAnimationFrame(loop);
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    v.srcObject=stream;await v.play();ligado=true;
+    const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.zoom){try{await tr.applyConstraints({advanced:[{zoom:cap.zoom.min}]})}catch(e){}}
+    if(v.videoWidth)$('stage').style.aspectRatio=v.videoWidth+'/'+v.videoHeight;$('bOn').textContent='Desligar câmera';$('bFoto').hidden=false;$('st').textContent='';requestAnimationFrame(loop);
   }catch(e){$('st').textContent='Não deu para abrir a câmera. Libere a permissão no navegador.'}
 }
-function fechar(){ligado=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null;g.clearRect(0,0,cv.width,cv.height);$('bOn').textContent='Abrir câmera';$('bFoto').hidden=true;$('badge').textContent='Câmera desligada';$('badge').classList.remove('on')}
+function fechar(){ligado=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null;g.clearRect(0,0,cv.width,cv.height);$('bOn').textContent='Abrir câmera';$('bFoto').hidden=true;$('badge').hidden=true;$('badge').classList.remove('on')}
 $('bOn').onclick=()=>ligado?fechar():abrir();
 $('bFoto').onclick=()=>{
   const W=v.videoWidth,H=v.videoHeight,o=document.createElement('canvas');o.width=W;o.height=H;const k=o.getContext('2d');
