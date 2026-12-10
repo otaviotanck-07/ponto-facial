@@ -10,6 +10,7 @@
 <style>
 :root{--navy:#102b42;--navy2:#1b3d5a;--green:#00ce75;--green2:#00b366;--gbg:#e6faf1;--soft:#f4f7f9;--mut:#5b6b7a;--line:#e3e9ee;--bad:#d64545;--badbg:#fdeeee;--sh:0 1px 2px rgba(16,43,66,.06),0 8px 24px rgba(16,43,66,.07);--sh2:0 2px 4px rgba(16,43,66,.08),0 16px 40px rgba(16,43,66,.14);--ease:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--navy);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.clock,.big,.hero b{font-family:Montserrat,Inter,sans-serif}
 button,.btn{font:600 15px Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:11px 18px;min-height:48px;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s var(--ease)}
@@ -62,107 +63,50 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,2
 <header>
   <div class="top">
     <div class="brand" id="home"><div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#102b42" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div><div><h1>Ponto facial</h1><small>RH Redram · presença da obra</small></div></div>
-    <nav id="tabs"><button data-v="inicio" class="on">Início</button><button data-v="dia">Registros do dia</button><button data-v="admin">Admin</button></nav>
+    <nav id="tabs"><button data-v="proc" class="on">Bater ponto</button><button data-v="dia">Registros do dia</button><button data-v="admin">Admin</button></nav>
   </div>
   <div class="bar"></div>
 </header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
-@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
-.clockcard{text-align:center;padding:40px 26px;background:linear-gradient(180deg,#fff,var(--soft));display:flex;flex-direction:column;justify-content:center}
-.clock{font-size:clamp(64px,13vw,108px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.date{color:var(--mut);margin-top:10px;font-weight:500}
-.load{color:var(--mut);font-size:14px;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px}
-.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--green);animation:gira .8s linear infinite}
-@keyframes gira{to{transform:rotate(360deg)}}
-.acts{display:grid;gap:16px}
-.act{display:flex;align-items:center;gap:18px;text-align:left;padding:24px;border-radius:20px;min-height:120px;width:100%}
-.act svg{width:44px;height:44px;flex:none}
-.act b{display:block;font-size:24px;line-height:1.15;font-weight:800}
-.act span{display:block;font-weight:500;font-size:14px;opacity:.8;margin-top:2px}
-.act.pri{box-shadow:0 10px 30px rgba(0,206,117,.3)}
-</style>
-<main>
-<section class="view" id="v-inicio">
-  <div class="head"><h2>Bem-vindo</h2><p>Primeira vez aqui? Faça seu cadastro. Já é cadastrado? Bata o ponto.</p></div>
-  <div class="hero">
-    <div class="card clockcard"><div class="clock" id="clock">--:--</div><div class="date" id="date"></div><div class="load" id="load"><span class="spin" id="spin"></span><span id="loadTxt">Carregando o reconhecimento facial…</span></div></div>
-    <div class="acts">
-      <button class="act pri" id="bPonto" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><div><b>Bater ponto</b><span>Tire uma foto e confirme entrada ou saída</span></div></button>
-      <button class="act dark" id="bCad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><div><b>Primeiro acesso</b><span>Preencha seus dados e cadastre seu rosto</span></div></button>
-    </div>
-  </div>
-</section>
-
-<style>
-.boas{max-width:760px;margin:0 auto;text-align:center}
-.boas .logo{width:84px;height:84px;border-radius:24px;background:var(--green);display:grid;place-items:center;margin:8px auto 22px;box-shadow:0 12px 30px rgba(0,206,117,.35);animation:pop .6s var(--ease)}
-.boas h2{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.boas>p{color:var(--mut);font-size:17px;margin:12px auto 30px;max-width:520px}
-.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px;text-align:left}
-@media(max-width:640px){.passos{grid-template-columns:minmax(0,1fr)}}
-.passo{background:var(--soft);border-radius:18px;padding:20px;animation:entra .5s var(--ease) both}
-.passo:nth-child(2){animation-delay:.08s}.passo:nth-child(3){animation-delay:.16s}
-.passo i{font:800 15px Montserrat,sans-serif;font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;margin-bottom:12px}
-.passo b{display:block;font-size:16px}.passo span{font-size:14px;color:var(--mut)}
-.boas .pri{width:100%;max-width:420px;min-height:64px;font:800 20px Montserrat,sans-serif;box-shadow:0 10px 30px rgba(0,206,117,.3)}
-</style>
-<section class="view" id="v-boas" hidden>
-  <div class="boas">
-    <div class="logo"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#102b42" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
-    <h2>Bem-vindo ao Ponto facial</h2>
-    <p>Aqui você bate o ponto da obra só com o rosto. Antes, faça seu primeiro acesso: leva 1 minuto.</p>
-    <div class="passos">
-      <div class="passo"><i>1</i><b>Seus dados</b><span>Nome, função, matrícula e equipe.</span></div>
-      <div class="passo"><i>2</i><b>Foto do rosto</b><span>3 fotos de frente, com boa luz.</span></div>
-      <div class="passo"><i>3</i><b>Bata o ponto</b><span>Foto, confirma e pronto.</span></div>
-    </div>
-    <button class="pri" id="bBoasCad">Começar meu cadastro</button>
-    <p style="margin:16px 0 0"><button class="link" id="bJaTenho">Já tenho cadastro</button></p>
-  </div>
-</section>
-
-<style>
-.steps{display:flex;gap:8px;margin:0 0 24px}
+.procwrap{max-width:640px;margin:0 auto}
+.clockline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.clockline b{font:800 clamp(40px,8vw,56px)/1 Montserrat,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clockline span{color:var(--mut);font-weight:500}
+.steps{display:flex;gap:8px;margin:0 0 22px}
 .steps div{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--mut)}
 .steps div::before{content:"";display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:8px;transition:background .4s}
 .steps div.on{color:var(--navy)}.steps div.on::before{background:var(--green)}
+.steps div.cur{color:var(--navy)}
+.load{color:var(--mut);font-size:14px;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.load[hidden]{display:none}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--green);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.passo{animation:entra .4s var(--ease)}.passo[hidden]{display:none}
+.busca{font-size:18px!important;min-height:56px!important}
+ul.pick{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+ul.pick button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:14px;animation:entra .3s var(--ease)}
+ul.pick button:hover:not(:disabled){border-color:var(--green)}
+ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.pickmsg{color:var(--mut);font-size:14px;margin:12px 0 0}
+.novo{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.novo span{font-weight:600}
+.novo.destaque{background:var(--gbg);border:0;border-radius:14px;padding:16px;margin-top:16px}
+.quem{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:18px}
+.quem small{display:block;color:var(--mut);font-size:13px}
 .samples{display:flex;gap:12px;margin:4px 0 16px}
+.samples[hidden]{display:none}
 .samples div{width:88px;height:88px;border-radius:16px;border:2px dashed #cdd8e1;display:grid;place-items:center;color:#9aabb9;font:700 18px Montserrat,sans-serif;overflow:hidden;transition:border-color .3s,transform .3s var(--ease)}
 .samples canvas{width:100%;height:100%;animation:pop .35s var(--ease)}
 .samples div.f{border:2px solid var(--green);transform:scale(1.03)}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 .msg{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:500}
+.msg:empty{display:none}
 .msg.bad{background:var(--badbg);color:var(--bad)}.msg.ok{background:var(--gbg);color:#08784a}
-</style>
-<section class="view" id="v-cad" hidden>
-  <div class="narrow">
-    <div class="head"><h2>Primeiro acesso</h2><p>Leva 1 minuto. Depois disso é só bater o ponto com o rosto.</p></div>
-    <div class="steps"><div id="st1" class="on">1. Seus dados</div><div id="st2">2. Foto do rosto</div><div id="st3">3. Pronto</div></div>
-    <div class="card" id="cadP1">
-      <h3>Seus dados</h3><p class="sub">Campos com <span class="req">*</span> são obrigatórios.</p>
-      <label for="fNome" style="margin-top:0">Nome completo <span class="req">*</span></label><input type="text" id="fNome" autocomplete="name">
-      <label for="fFunc">Função <span class="req">*</span></label><input type="text" id="fFunc" placeholder="Ex.: pedreiro, servente, armador" autocomplete="off">
-      <div class="row"><div><label for="fMat">Matrícula</label><input type="text" id="fMat" inputmode="numeric" autocomplete="off"></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
-      <label for="fEq">Equipe / encarregado</label><input type="text" id="fEq" autocomplete="off">
-      <label class="chk"><input type="checkbox" id="fLgpd"> Autorizo o uso da minha imagem facial apenas para controle de presença da obra (LGPD).</label>
-      <div class="row" style="margin-top:22px"><button id="bCancel1">Cancelar</button><button class="pri" id="bNext" disabled>Continuar</button></div>
-    </div>
-    <div class="card" id="cadP2" hidden>
-      <h3>Foto do rosto</h3><p class="sub">Tire 3 fotos de frente, sem boné nem óculos escuros, com boa luz. Mexa um pouco a cabeça entre elas.</p>
-      <div class="samples" id="samples"><div>1</div><div>2</div><div>3</div></div>
-      <div class="row"><button class="dark" id="bFoto">Tirar foto</button><label class="btn">Usar foto da galeria<input type="file" id="inGal" accept="image/*" multiple hidden></label></div>
-      <p class="msg" id="capMsg" style="margin-top:16px">Nenhuma foto ainda.</p>
-      <div class="row" style="margin-top:22px"><button id="bBack">Voltar</button><button class="pri" id="bSalvar" disabled>Concluir cadastro</button></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.done{text-align:center;padding:40px 26px}
+.shoot{width:100%;min-height:76px;font:800 22px Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 30px rgba(0,206,117,.3)}
+.shoot svg{width:30px;height:30px}
+.done{text-align:center}
 .ring{width:96px;height:96px;border-radius:50%;background:var(--gbg);display:grid;place-items:center;margin:0 auto 18px;animation:pop .5s var(--ease)}
-.ring.bad{background:var(--badbg)}
 .ring svg{width:52px;height:52px}
 .ring path{stroke-dasharray:40;stroke-dashoffset:40;animation:risca .6s .2s var(--ease) forwards}
 @keyframes risca{to{stroke-dashoffset:0}}
@@ -177,42 +121,58 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,2
 .big{font-size:20px;min-height:62px;font-weight:700}
 .count{font-size:13px;color:var(--mut);margin-top:16px}
 </style>
-<section class="view" id="v-cadok" hidden>
-  <div class="narrow"><div class="card done">
-    <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#00b366" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h2>Cadastro concluído</h2><p class="hint">Agora você já pode bater o ponto com o rosto.</p>
-    <div class="pcard" id="okCard"></div>
-    <div class="row"><button id="bHome1">Voltar ao início</button><button class="pri" id="bPrimeiro">Bater meu ponto agora</button></div>
-  </div></div>
-</section>
+<main>
+<section class="view" id="v-proc">
+  <div class="procwrap">
+    <div class="clockline"><b id="clock">--:--</b><span id="date"></span></div>
+    <div class="steps"><div id="st1" class="on">1. Seus dados</div><div id="st2">2. Foto</div><div id="st3">3. Bater ponto</div></div>
+    <div class="load" id="load"><span class="spin"></span><span id="loadTxt">Carregando o reconhecimento facial…</span></div>
 
-<section class="view" id="v-conf" hidden>
-  <div class="narrow"><div class="card done">
-    <h2 id="confOla"></h2><p class="hint">Confira seus dados e escolha o registro.</p>
-    <div class="pcard" id="confCard"></div>
-    <div class="btns"><button class="big" id="bEnt">Entrada</button><button class="big" id="bSai">Saída</button></div>
-    <p class="hint" id="confUlt" style="margin-top:14px"></p>
-    <button class="link" id="bNaoSou">Não sou eu</button>
-  </div></div>
+    <div class="card passo" id="p1">
+      <h3>Quem é você?</h3><p class="sub">Digite seu nome ou sua matrícula e toque no seu nome.</p>
+      <input type="text" class="busca" id="busca" autocomplete="off" placeholder="Ex.: João da Silva ou 1234" aria-label="Nome ou matrícula">
+      <ul class="pick" id="pick"></ul>
+      <p class="pickmsg" id="pickMsg"></p>
+      <div class="novo" id="novoBox"><span>Primeira vez aqui?</span><button class="dark" id="bNovo">Fazer meu cadastro</button></div>
+    </div>
+
+    <div class="card passo" id="p1b" hidden>
+      <h3>Cadastro</h3><p class="sub">Preencha seus dados. Campos com <span class="req">*</span> são obrigatórios.</p>
+      <label for="fNome" style="margin-top:0">Nome completo <span class="req">*</span></label><input type="text" id="fNome" autocomplete="name">
+      <label for="fFunc">Função <span class="req">*</span></label><input type="text" id="fFunc" placeholder="Ex.: pedreiro, servente, armador" autocomplete="off">
+      <div class="row"><div><label for="fMat">Matrícula</label><input type="text" id="fMat" inputmode="numeric" autocomplete="off"></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
+      <label for="fEq">Equipe / encarregado</label><input type="text" id="fEq" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="fLgpd"> Autorizo o uso da minha imagem facial apenas para controle de presença da obra (LGPD).</label>
+      <div class="row" style="margin-top:22px"><button id="bVoltar1">Voltar</button><button class="pri" id="bNext" disabled>Continuar para a foto</button></div>
+    </div>
+
+    <div class="card passo" id="p2" hidden>
+      <div class="quem" id="quem"></div>
+      <h3 id="p2t">Foto do rosto</h3><p class="sub" id="p2s"></p>
+      <div class="samples" id="samples" hidden><div>1</div><div>2</div><div>3</div></div>
+      <button class="pri shoot" id="bFoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="bFotoTxt">Tirar foto</span></button>
+      <p class="msg" id="capMsg" style="margin-top:16px"></p>
+      <div class="row" style="margin-top:18px"><button id="bVoltar2">Voltar</button><label class="btn" id="galWrap" hidden>Usar foto da galeria<input type="file" id="inGal" accept="image/*" multiple hidden></label></div>
+    </div>
+
+    <div class="card passo done" id="p3" hidden>
+      <h2 id="confOla"></h2><p class="hint">Rosto conferido. Escolha o registro.</p>
+      <div class="pcard" id="confCard"></div>
+      <div class="btns"><button class="big" id="bEnt">Entrada</button><button class="big" id="bSai">Saída</button></div>
+      <p class="hint" id="confUlt" style="margin-top:14px"></p>
+      <button class="link" id="bCancelar">Cancelar</button>
+    </div>
+  </div>
 </section>
 
 <section class="view" id="v-ok" hidden>
-  <div class="narrow"><div class="card done">
+  <div class="procwrap"><div class="card done" style="padding:40px 26px">
     <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#00b366" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="okTit">Ponto confirmado</h2>
     <div class="when" id="okHora"></div><p class="hint" id="okData"></p>
     <div class="pcard" id="okPCard"></div>
-    <button class="pri" id="bHome2" style="width:100%">Concluir</button>
+    <button class="pri" id="bFim" style="width:100%">Concluir</button>
     <p class="count" id="okCount"></p>
-  </div></div>
-</section>
-
-<section class="view" id="v-falha" hidden>
-  <div class="narrow"><div class="card done">
-    <div class="ring bad"><svg viewBox="0 0 24 24" fill="none" stroke="#d64545" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
-    <h2 id="falTit">Rosto não reconhecido</h2><p class="hint" id="falTxt"></p>
-    <div class="row" style="margin-top:22px"><button id="bFalCad">Fazer cadastro</button><button class="pri" id="bFalDe">Tentar de novo</button></div>
-    <button class="link" id="bHome3" style="margin-top:10px">Voltar ao início</button>
   </div></div>
 </section>
 
@@ -264,6 +224,12 @@ th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--soft)}
   <div class="pane" id="p-cfg" hidden><div class="g2">
     <div class="card"><h3>Backup</h3><p class="sub">Os dados ficam neste aparelho. Faça backup toda semana e use o arquivo para passar os cadastros para outro aparelho.</p><div class="row"><button class="pri" id="bExp">Baixar backup</button><label class="btn">Restaurar backup<input type="file" id="fImp" accept=".json,application/json" hidden></label></div><p class="hint" id="bkpInfo" style="margin-top:14px"></p></div>
     <div class="card"><h3>Reconhecimento</h3><p class="sub">Quanto mais alto o rigor, menor a chance de confundir pessoas.</p><select id="cLim"><option value="0.45">Alto: menos chance de confundir</option><option value="0.5">Normal (recomendado)</option><option value="0.55">Baixo: reconhece mais fácil</option></select><div class="row" style="margin-top:18px"><button id="bPin">Trocar PIN</button><button class="del" id="bZerar">Apagar tudo</button></div></div>
+    <div class="card" style="grid-column:1/-1"><h3>Local da obra</h3><p class="sub">O ponto só é aceito dentro deste raio. Configure estando na obra, ou cole as coordenadas do Google Maps.</p>
+      <p class="msg" id="locInfo"></p>
+      <div class="row" style="margin-top:14px"><button class="dark" id="bLocAqui">Usar minha localização atual</button><a class="btn" id="locMapa" href="#" target="_blank" rel="noopener" hidden>Ver no mapa</a></div>
+      <div class="row"><div><label for="cCoord">Coordenadas (latitude, longitude)</label><input type="text" id="cCoord" placeholder="-25.4284, -49.2733" autocomplete="off"></div><div style="flex:0 1 160px"><label for="cRaio">Raio (metros)</label><input type="text" id="cRaio" inputmode="numeric" placeholder="200"></div></div>
+      <div class="row" style="margin-top:14px"><button class="pri" id="bLocSalvar">Salvar local</button><button class="del" id="bLocTirar">Desligar trava</button></div>
+    </div>
   </div></div>
 </section>
 </main>
@@ -302,6 +268,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dur=ms=>{const m=Math.round(ms/60000);return Math.floor(m/60)+'h'+pad(m%60)};
 const ini=n=>String(n).trim().split(/\s+/).filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase();
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3200)}
 const openOv=el=>el.classList.add('open'),closeOv=el=>el.classList.remove('open');
 
@@ -320,36 +287,37 @@ function dlg({title,text='',input=false,ok='OK',cancel='Cancelar'}){return new P
   $('dO').onclick=()=>end(input?$('dI').value.trim():true);$('dC').onclick=()=>end(input?null:false);$('dI').onkeydown=e=>{if(e.key==='Enter')$('dO').click()};
 })}
 
-let view='inicio',voltaT;
+let view='proc',voltaT,ociosoT;
 function go(v){
   clearTimeout(voltaT);view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
-  const nv=['dia','admin'].includes(v)?v:'inicio';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));
+  const nv=['dia','admin'].includes(v)?v:'proc';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));
   window.scrollTo({top:0,behavior:'smooth'});
 }
 let adminOk=false;
+async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('redram:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of 'redram:'+t)h=(h*31+c.charCodeAt(0))|0;return 'h'+h}}
 async function pin(){
   if(adminOk)return true;
   if(!cfg.pin){const n=await dlg({title:'Criar PIN do admin',text:'Crie um PIN (mínimo 4 dígitos) para proteger a administração.',input:true,ok:'Criar'});if(n===null)return false;if(n.length<4){toast('PIN muito curto');return false}cfg.pin=await hash(n);saveCfg();adminOk=true;return true}
   const t=await dlg({title:'Área do admin',text:'Digite o PIN do administrador.',input:true,ok:'Entrar'});if(t===null)return false;
   if(await hash(t)===cfg.pin){adminOk=true;return true}toast('PIN incorreto');return false;
 }
-async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('redram:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of 'redram:'+t)h=(h*31+c.charCodeAt(0))|0;return 'h'+h}}
 $('tabs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
   if(v==='admin'){if(!(await pin()))return;go('admin');renderAdmin();return}
-  if(v==='dia'){$('dDia').value=$('dDia').value||dk(Date.now());renderDia()}go(v)});
-$('home').onclick=()=>go('inicio');
+  if(v==='dia'){renderDia();go('dia');return}
+  reiniciar()});
+$('home').onclick=()=>reiniciar();
 
 function tick(){const d=new Date();$('clock').textContent=hm(d);$('date').textContent=cap(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}
 tick();setInterval(tick,1000);
 
-let ready=false;const setLoad=(t,b)=>{$('loadTxt').textContent=t;$('spin').style.display=b?'':'none'};
+let ready=false;const setLoad=(t,b)=>{$('loadTxt').textContent=t;$('load').querySelector('.spin').style.display=b?'':'none'};
 async function loadModels(){
   if(typeof faceapi==='undefined'){setLoad('Sem internet para carregar o reconhecimento. Recarregue a página.',false);return}
   try{await faceapi.tf.ready();
     setLoad('Carregando reconhecimento facial (1/3)…',true);await faceapi.nets.tinyFaceDetector.loadFromUri(MODELS);
     setLoad('Carregando reconhecimento facial (2/3)…',true);await faceapi.nets.faceLandmark68Net.loadFromUri(MODELS);
     setLoad('Carregando reconhecimento facial (3/3)…',true);await faceapi.nets.faceRecognitionNet.loadFromUri(MODELS);
-    ready=true;$('bPonto').disabled=false;setLoad('Pronto. A câmera só abre quando você toca no botão.',false);
+    ready=true;$('load').hidden=true;
   }catch(e){setLoad('Erro ao carregar o reconhecimento: '+(e&&e.message||e),false)}
 }
 
@@ -382,67 +350,96 @@ $('camC').onclick=()=>fecharCamera(null);
 $('inCamFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fecharCamera({file:f})};
 async function capturar(t){const r=await abrirCamera(t);if(!r)return null;return r.canvas?analisarCanvas(r.canvas):analisarArquivo(r.file)}
 
+const temObra=()=>!!(cfg.obra&&isFinite(cfg.obra.lat)&&isFinite(cfg.obra.lng));
+function distM(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))}
+const fmtDist=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d)+' m';
+function pegarLocal(){return new Promise((res,rej)=>{if(!navigator.geolocation){rej(new Error('sem gps'));return}navigator.geolocation.getCurrentPosition(p=>res(p.coords),rej,{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
+async function verificarLocal(){
+  if(cfg.semTrava)return {ok:true};
+  if(!temObra())return {ok:false,motivo:'O local da obra ainda não foi configurado. Peça ao RH para configurar em Admin → Ajustes.'};
+  try{const c=await pegarLocal(),d=distM(c.latitude,c.longitude,cfg.obra.lat,cfg.obra.lng),r={lat:+c.latitude.toFixed(6),lng:+c.longitude.toFixed(6),prec:Math.round(c.accuracy||0),dist:Math.round(d)};
+    if(d<=cfg.obra.raio+Math.min(c.accuracy||0,50))return {ok:true,...r};
+    return {ok:false,...r,motivo:'Você está a '+fmtDist(d)+' da obra. O ponto só pode ser batido dentro da obra (raio de '+cfg.obra.raio+' m).'}}
+  catch(e){return {ok:false,motivo:e&&e.code===1?'Você precisa permitir a localização para bater o ponto. Libere a localização para este site nas configurações do navegador e tente de novo.':'Não consegui pegar sua localização. Ligue o GPS do celular e tente de novo.'}}
+}
 function cardPessoa(el,f,src,det){
-  el.innerHTML=`<canvas width="176" height="176"></canvas><div><b>${esc(f.nome)}</b><dl><dt>Função</dt><dd>${esc(f.func||'—')}</dd>${f.mat?`<dt>Matrícula</dt><dd>${esc(f.mat)}</dd>`:''}${f.eq?`<dt>Equipe</dt><dd>${esc(f.eq)}</dd>`:''}${f.tel?`<dt>Telefone</dt><dd>${esc(f.tel)}</dd>`:''}</dl></div>`;
-  const cv=el.querySelector('canvas');if(src)recorte(src,det,cv);else{const g=cv.getContext('2d');g.fillStyle='#102b42';g.fillRect(0,0,176,176);g.fillStyle='#fff';g.font='700 60px Montserrat,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini(f.nome),88,92)}
+  el.innerHTML=`<canvas width="176" height="176"></canvas><div><b>${esc(f.nome)}</b><dl><dt>Função</dt><dd>${esc(f.func||'—')}</dd>${f.mat?`<dt>Matrícula</dt><dd>${esc(f.mat)}</dd>`:''}${f.eq?`<dt>Equipe</dt><dd>${esc(f.eq)}</dd>`:''}</dl></div>`;
+  recorte(src,det,el.querySelector('canvas'));
 }
 
-let amostras=[],dados=null;
-function passo(n){$('cadP1').hidden=n!==1;$('cadP2').hidden=n!==2;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
-function updP1(){$('bNext').disabled=!($('fNome').value.trim().length>=3&&$('fFunc').value.trim()&&$('fLgpd').checked)}
-['fNome','fFunc'].forEach(id=>$(id).addEventListener('input',updP1));$('fLgpd').addEventListener('change',updP1);
-function limparCad(){['fNome','fFunc','fMat','fTel','fEq'].forEach(id=>$(id).value='');$('fLgpd').checked=false;amostras=[];dados=null;updP1();updP2();$('capMsg').textContent='Nenhuma foto ainda.';$('capMsg').className='msg';passo(1)}
-$('bCad').onclick=()=>{limparCad();go('cad');setTimeout(()=>$('fNome').focus(),300)};
-$('bCancel1').onclick=()=>go('inicio');
+let passoAtual=1,modo='ponto',sel=null,dados=null,amostras=[],tentativas=0,cur=null,local=null,pend=null;
+function mostrar(id,n){['p1','p1b','p2','p3'].forEach(p=>$(p).hidden=p!==id);passoAtual=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n));
+  clearTimeout(ociosoT);if(id!=='p1')ociosoT=setTimeout(()=>{if(view==='proc'&&!camOpen)reiniciar()},120000)}
+function reiniciar(){sel=null;dados=null;amostras=[];tentativas=0;cur=null;local=null;pend=null;modo='ponto';$('busca').value='';$('pick').innerHTML='';$('pickMsg').textContent='';$('novoBox').classList.remove('destaque');
+  ['fNome','fFunc','fMat','fTel','fEq'].forEach(id=>$(id).value='');$('fLgpd').checked=false;updP1b();mostrar('p1',1);go('proc')}
+
+function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('destaque');
+  if(q.length<2){$('pick').innerHTML='';$('pickMsg').textContent=funcs.length?'':'Ninguém cadastrado ainda neste aparelho. Toque em Fazer meu cadastro.';return}
+  const r=funcs.filter(f=>norm(f.nome).includes(q)||(f.mat&&norm(f.mat)===q)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).slice(0,6);
+  $('pick').innerHTML=r.map(f=>`<li><button data-id="${esc(f.id)}"><span class="av">${esc(ini(f.nome))}</span><span><b>${esc(f.nome)}</b><small>${esc(f.func||'—')}${f.mat?' · mat. '+esc(f.mat):''}</small></span></button></li>`).join('');
+  $('pickMsg').textContent=r.length?'':'Nenhum cadastro com esse nome ou matrícula.';if(!r.length)$('novoBox').classList.add('destaque')}
+$('busca').addEventListener('input',buscar);
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=pessoa(b.dataset.id);if(!f)return;sel=f;modo='ponto';tentativas=0;abrirP2()});
+$('bNovo').onclick=()=>{const q=$('busca').value.trim();if(q&&!/^\d+$/.test(q))$('fNome').value=q;else if(/^\d+$/.test(q))$('fMat').value=q;updP1b();mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)};
+function updP1b(){$('bNext').disabled=!($('fNome').value.trim().length>=3&&$('fFunc').value.trim()&&$('fLgpd').checked)}
+['fNome','fFunc'].forEach(id=>$(id).addEventListener('input',updP1b));$('fLgpd').addEventListener('change',updP1b);
+$('bVoltar1').onclick=()=>mostrar('p1',1);
 $('bNext').onclick=()=>{
   const nome=$('fNome').value.trim().replace(/\s+/g,' ');
-  if(funcs.some(f=>f.nome.toLowerCase()===nome.toLowerCase())){dlg({title:'Nome já cadastrado',text:nome+' já tem cadastro. Se for você, volte e use Bater ponto. Se for outra pessoa com o mesmo nome, coloque o sobrenome completo.',cancel:null});return}
-  dados={nome,func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim(),eq:$('fEq').value.trim()};passo(2);
-};
-$('bBack').onclick=()=>passo(1);
-function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=String(i+1)});
-  $('bSalvar').disabled=amostras.length<3;$('bFoto').disabled=amostras.length>=3}
-function addAmostra({c,det}){const m=$('capMsg');
-  if(!det){m.textContent='Não achei um rosto nessa foto. Tire outra, de frente e com luz.';m.className='msg bad';return}
-  const x=melhor(det.descriptor);if(x.f&&x.d<0.45){m.textContent='Esse rosto já está cadastrado como '+x.f.nome+'. Use Bater ponto na tela inicial.';m.className='msg bad';return}
-  const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det});
-  m.textContent=amostras.length<3?'Foto '+amostras.length+' de 3 ok. Mais '+(3-amostras.length)+'.':'Tudo certo! Toque em Concluir cadastro.';m.className='msg ok';updP2()}
-$('bFoto').onclick=async()=>{if(!ready){toast('Aguarde o reconhecimento carregar');return}const r=await capturar('Foto '+(amostras.length+1)+' de 3');if(r)addAmostra(r)};
-$('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!ready){toast('Aguarde o reconhecimento carregar');return}
-  for(const f of fs){if(amostras.length>=3)break;try{addAmostra(await analisarArquivo(f))}catch(err){$('capMsg').textContent='Erro ao ler a foto.'}}};
-$('bSalvar').onclick=()=>{if(!dados||amostras.length<3)return;
-  const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
-  if(!saveFuncs()){funcsRaw.pop();return}syncFuncs();LS.set('rp_visto',true);passo(3);
-  const a=amostras[0];cardPessoa($('okCard'),f,a.src,a.det);ultimoCad=f.id;go('cadok')};
-let ultimoCad=null;
-$('bHome1').onclick=()=>go('inicio');$('bPrimeiro').onclick=()=>baterPonto();
+  if(funcs.some(f=>norm(f.nome)===norm(nome))){dlg({title:'Nome já cadastrado',text:nome+' já tem cadastro. Volte, digite seu nome e toque nele. Se for outra pessoa com o mesmo nome, use o nome completo.',cancel:null});return}
+  dados={nome,func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim(),eq:$('fEq').value.trim()};modo='novo';amostras=[];abrirP2()};
 
-let cur=null;
-async function baterPonto(){
-  if(!ready){toast('Aguarde o reconhecimento carregar');return}
-  const r=await capturar('Bater ponto');if(!r)return;const {c,det}=r;
-  if(!det)return falha('Sem rosto na foto','Não encontrei um rosto. Tente de novo, de frente para a câmera e com boa luz.');
-  if(!funcs.length)return falha('Ninguém cadastrado','Faça o primeiro acesso para cadastrar seus dados e seu rosto.');
-  const m=melhor(det.descriptor);
-  if(!m.f||m.d>=cfg.lim)return falha('Rosto não reconhecido','Tente de novo de frente. Se ainda não tem cadastro, toque em Fazer cadastro.');
-  cur={f:m.f,d:m.d,c,det};const l=ultimo(m.f.id);
-  $('confOla').textContent='Olá, '+m.f.nome.split(' ')[0]+'!';cardPessoa($('confCard'),m.f,c,det);
-  const sai=l&&l.tipo==='Entrada';$('bEnt').className='big'+(sai?'':' pri');$('bSai').className='big'+(sai?' dark':'');
-  $('confUlt').textContent='Semelhança '+Math.round((1-m.d)*100)+'%'+(l?' · último registro hoje: '+l.tipo+' às '+hm(l.ts):' · primeiro registro de hoje');
-  go('conf');voltaT=setTimeout(()=>{if(view==='conf')go('inicio')},45000);
-}
-function falha(t,x){$('falTit').textContent=t;$('falTxt').textContent=x;go('falha')}
-$('bPonto').onclick=baterPonto;$('bFalDe').onclick=baterPonto;$('bFalCad').onclick=()=>$('bCad').click();$('bHome3').onclick=()=>go('inicio');
-$('bNaoSou').onclick=()=>falha('Vamos tentar de novo','Tire outra foto, de frente para a câmera. Se ainda não tem cadastro, faça o primeiro acesso.');
+function abrirP2(){
+  const p=modo==='novo'?dados:sel;
+  $('quem').innerHTML=`<span class="av">${esc(ini(p.nome))}</span><span><b>${esc(p.nome)}</b><small>${esc(p.func||'—')}${p.mat?' · mat. '+esc(p.mat):''}</small></span>`;
+  $('capMsg').textContent='';$('capMsg').className='msg';
+  if(modo==='novo'){$('p2t').textContent='Fotos do rosto';$('p2s').textContent='Tire 3 fotos de frente, sem boné nem óculos escuros, com boa luz. Mexa um pouco a cabeça entre elas.';$('samples').hidden=false;$('galWrap').hidden=false;updP2()}
+  else{$('p2t').textContent='Foto para conferir';$('p2s').textContent='Ao tocar no botão, permita a localização e tire uma foto de frente. O sistema confere se você está na obra e se o rosto é de '+sel.nome.split(' ')[0]+'.';$('samples').hidden=true;$('galWrap').hidden=true;$('bFotoTxt').textContent='Tirar foto';$('bFoto').disabled=false}
+  mostrar('p2',2)}
+$('bVoltar2').onclick=()=>modo==='novo'?mostrar('p1b',1):mostrar('p1',1);
+function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=String(i+1)});
+  $('bFotoTxt').textContent='Tirar foto '+Math.min(amostras.length+1,3)+' de 3'}
+function msg(t,c){$('capMsg').textContent=t;$('capMsg').className='msg '+(c||'')}
+
+async function processar(r){
+  if(!r)return;const {c,det}=r;
+  if(!det){msg('Não achei um rosto nessa foto. Tire outra, de frente e com boa luz.','bad');return}
+  if(modo==='novo'){
+    const x=melhor(det.descriptor);if(x.f&&x.d<0.45){msg('Esse rosto já está cadastrado como '+x.f.nome+'. Volte ao passo 1 e procure seu nome.','bad');return}
+    const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det});updP2();
+    if(amostras.length<3){msg('Foto '+amostras.length+' de 3 ok. Mais '+(3-amostras.length)+'.','ok');return}
+    const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
+    if(!saveFuncs()){funcsRaw.pop();amostras.pop();updP2();return}
+    syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');pend={f:sel,d:0,c:amostras[0].src,det:amostras[0].det,ola:'Cadastro feito, '+sel.nome.split(' ')[0]+'!'};tentarPend();return}
+  const m=melhor(det.descriptor);let dSel=9;for(const s of sel.ds)dSel=Math.min(dSel,faceapi.euclideanDistance(det.descriptor,s));
+  if(m.f&&m.f.id===sel.id&&dSel<cfg.lim){abrirP3(sel,dSel,c,det);return}
+  tentativas++;msg(tentativas>=3?'A foto não confere com o cadastro de '+sel.nome+'. Procure o RH ou o encarregado.':'A foto não confere com o cadastro de '+sel.nome.split(' ')[0]+'. Tente de novo, de frente para a câmera. Tentativa '+tentativas+' de 3.','bad');
+  if(tentativas>=3)$('bFoto').disabled=true}
+async function tentarPend(){msg('Verificando sua localização…');$('bFoto').disabled=true;const L=await verificarLocal();$('bFoto').disabled=false;
+  if(!L.ok){msg('Cadastro salvo! '+L.motivo,'bad');$('bFotoTxt').textContent='Verificar localização de novo';return}
+  local=L;const p=pend;pend=null;abrirP3(p.f,p.d,p.c,p.det,p.ola)}
+$('bFoto').onclick=async()=>{if(!ready){toast('Aguarde o reconhecimento carregar');return}
+  if(pend){tentarPend();return}
+  if(modo==='ponto'){msg('Verificando sua localização…');$('bFoto').disabled=true;const L=await verificarLocal();$('bFoto').disabled=false;if(!L.ok){msg(L.motivo,'bad');return}local=L;msg('Localização confirmada: você está na obra.','ok')}
+  processar(await capturar(modo==='novo'?'Foto '+(amostras.length+1)+' de 3':'Foto para conferir'))};
+$('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!ready){toast('Aguarde o reconhecimento carregar');return}for(const f of fs){if(view!=='proc'||passoAtual!==2)break;try{await processar(await analisarArquivo(f))}catch(err){msg('Erro ao ler a foto.','bad')}}};
+
 const regsDia=k=>regs.filter(r=>r.dia===k).sort((a,b)=>a.ts-b.ts);
 const ultimo=fid=>regsDia(dk(Date.now())).filter(r=>r.fid===fid).pop();
+function abrirP3(f,d,c,det,ola){
+  cur={f,d,c,det};const l=ultimo(f.id);
+  $('confOla').textContent=ola||'Olá, '+f.nome.split(' ')[0]+'!';cardPessoa($('confCard'),f,c,det);
+  const sai=l&&l.tipo==='Entrada';$('bEnt').className='big'+(sai?'':' pri');$('bSai').className='big'+(sai?' dark':'');
+  $('confUlt').textContent=(d?'Semelhança '+Math.round((1-d)*100)+'% · ':'')+(l?'último registro hoje: '+l.tipo+' às '+hm(l.ts):'primeiro registro de hoje');
+  mostrar('p3',3)}
+$('bCancelar').onclick=()=>reiniciar();
 function registrar(tipo){if(!cur)return;const {f,d,c,det}=cur,l=ultimo(f.id);
-  if(l&&l.tipo===tipo&&Date.now()-l.ts<2*60000){toast(tipo+' já registrada agora há pouco');go('inicio');return}
-  const ts=Date.now();regs.push({id:uid(),fid:f.id,nome:f.nome,func:f.func||'',mat:f.mat||'',tipo,ts,dia:dk(ts),sim:Math.round((1-d)*100)});if(!saveRegs())return;
+  if(l&&l.tipo===tipo&&Date.now()-l.ts<2*60000){toast(tipo+' já registrada agora há pouco');reiniciar();return}
+  const ts=Date.now();regs.push({id:uid(),fid:f.id,nome:f.nome,func:f.func||'',mat:f.mat||'',tipo,ts,dia:dk(ts),sim:d?Math.round((1-d)*100):null,...(local&&local.dist!=null?{lat:local.lat,lng:local.lng,dist:local.dist,prec:local.prec}:{})});if(!saveRegs())return;
   $('okTit').textContent=tipo+' confirmada';$('okHora').textContent=hm(ts);$('okData').textContent=cap(new Date(ts).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  cardPessoa($('okPCard'),f,c,det);cur=null;go('ok');
-  let s=10;const tk=()=>{$('okCount').textContent='Voltando ao início em '+s+'s';if(s--<=0){if(view==='ok')go('inicio');return}voltaT=setTimeout(tk,1000)};tk()}
-$('bEnt').onclick=()=>registrar('Entrada');$('bSai').onclick=()=>registrar('Saída');$('bHome2').onclick=()=>go('inicio');
+  cardPessoa($('okPCard'),f,c,det);cur=null;clearTimeout(ociosoT);go('ok');
+  let s=10;const tk=()=>{$('okCount').textContent='Voltando ao passo 1 em '+s+'s';if(s--<=0){if(view==='ok')reiniciar();return}voltaT=setTimeout(tk,1000)};tk()}
+$('bEnt').onclick=()=>registrar('Entrada');$('bSai').onclick=()=>registrar('Saída');$('bFim').onclick=()=>reiniciar();
 
 function resumo(k){const g=new Map();for(const r of regsDia(k)){if(!g.has(r.fid))g.set(r.fid,[]);g.get(r.fid).push(r)}
   return [...g.entries()].map(([fid,rs])=>{let ent=null,tot=0;for(const r of rs){if(r.tipo==='Entrada')ent=r.ts;else if(ent!==null){tot+=r.ts-ent;ent=null}}
@@ -458,10 +455,10 @@ function renderAdmin(){
   $('nFunc').textContent='('+funcs.length+')';
   $('lFunc').innerHTML=funcs.length?[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<li><span class="person"><span class="av">${esc(ini(f.nome))}</span><span><b>${esc(f.nome)}</b><br><span class="hint">${esc(f.func||'—')}${f.mat?' · mat. '+esc(f.mat):''}${f.tel?' · '+esc(f.tel):''}${f.eq?' · '+esc(f.eq):''} · desde ${dBR(dk(f.em||0))}</span></span></span><button class="del" data-id="${esc(f.id)}">Excluir</button></li>`).join(''):'<li class="empty">Ninguém cadastrado ainda.</li>';
   if(!$('rDe').value){$('rDe').value=dk(Date.now());$('rAte').value=dk(Date.now())}
-  const sel=$('rQuem').value;$('rQuem').innerHTML='<option value="">Todos</option>'+[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('rQuem').value=funcs.some(f=>f.id===sel)?sel:'';
+  const sel2=$('rQuem').value;$('rQuem').innerHTML='<option value="">Todos</option>'+[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('rQuem').value=funcs.some(f=>f.id===sel2)?sel2:'';
   const f=filtrados();
-  $('tReg').innerHTML=f.length?'<tr><th>Data</th><th>Hora</th><th>Nome</th><th>Função</th><th>Matrícula</th><th>Tipo</th><th>Semelhança</th><th></th></tr>'+[...f].reverse().map(r=>{const p=pessoa(r.fid)||r;return `<tr><td>${dBR(r.dia)}</td><td class="t">${hm(r.ts)}</td><td>${esc(p.nome)}</td><td>${esc(p.func||'')}</td><td>${esc(p.mat||'')}</td><td><span class="tag ${r.tipo==='Entrada'?'e':'s'}">${esc(r.tipo)}</span></td><td>${Number(r.sim)||0}%</td><td><button class="link del" data-r="${esc(r.id)}">apagar</button></td></tr>`}).join(''):'<tr><td class="empty">Nenhum registro no período.</td></tr>';
-  $('cLim').value=String(cfg.lim);$('bkpInfo').textContent=funcsRaw.length+' funcionários e '+regs.length+' registros neste aparelho.';
+  $('tReg').innerHTML=f.length?'<tr><th>Data</th><th>Hora</th><th>Nome</th><th>Função</th><th>Matrícula</th><th>Tipo</th><th>Semelhança</th><th>Distância da obra</th><th></th></tr>'+[...f].reverse().map(r=>{const p=pessoa(r.fid)||r;return `<tr><td>${dBR(r.dia)}</td><td class="t">${hm(r.ts)}</td><td>${esc(p.nome)}</td><td>${esc(p.func||'')}</td><td>${esc(p.mat||'')}</td><td><span class="tag ${r.tipo==='Entrada'?'e':'s'}">${esc(r.tipo)}</span></td><td>${r.sim!=null?r.sim+'%':'no cadastro'}</td><td>${r.dist!=null?fmtDist(r.dist):'—'}</td><td><button class="link del" data-r="${esc(r.id)}">apagar</button></td></tr>`}).join(''):'<tr><td class="empty">Nenhum registro no período.</td></tr>';
+  renderLocal();$('cLim').value=String(cfg.lim);$('bkpInfo').textContent=funcsRaw.length+' funcionários e '+regs.length+' registros neste aparelho.';
 }
 function filtrados(){const de=$('rDe').value||'2000-01-01',ate=$('rAte').value||'2999-12-31',q=$('rQuem').value;return regs.filter(r=>r.dia>=de&&r.dia<=ate&&(!q||r.fid===q)).sort((a,b)=>a.ts-b.ts)}
 ['rDe','rAte','rQuem'].forEach(id=>$(id).addEventListener('change',renderAdmin));
@@ -470,21 +467,31 @@ $('lFunc').addEventListener('click',async e=>{const b=e.target.closest('button[d
 $('tReg').addEventListener('click',async e=>{const b=e.target.closest('button[data-r]');if(!b)return;if(await dlg({title:'Apagar registro?',text:'Essa ação não pode ser desfeita.',ok:'Apagar'})){regs=regs.filter(r=>r.id!==b.dataset.r);saveRegs();renderAdmin()}});
 function baixar(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('bCsv').onclick=()=>{const f=filtrados();if(!f.length){toast('Nada para exportar no período');return}const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  baixar('ponto_'+$('rDe').value+'_a_'+$('rAte').value+'.csv',String.fromCharCode(65279)+[['Data','Hora','Nome','Função','Matrícula','Equipe','Telefone','Tipo','Semelhança %'].join(';'),...f.map(r=>{const p=pessoa(r.fid)||r;return [dBR(r.dia),hm(r.ts),q(p.nome),q(p.func),q(p.mat),q(p.eq),q(p.tel),r.tipo,r.sim].join(';')})].join(String.fromCharCode(13,10)),'text/csv;charset=utf-8')};
+  baixar('ponto_'+$('rDe').value+'_a_'+$('rAte').value+'.csv',String.fromCharCode(65279)+[['Data','Hora','Nome','Função','Matrícula','Equipe','Telefone','Tipo','Semelhança %','Distância da obra (m)','Latitude','Longitude'].join(';'),...f.map(r=>{const p=pessoa(r.fid)||r;return [dBR(r.dia),hm(r.ts),q(p.nome),q(p.func),q(p.mat),q(p.eq),q(p.tel),r.tipo,r.sim,r.dist??'',r.lat??'',r.lng??''].join(';')})].join(String.fromCharCode(13,10)),'text/csv;charset=utf-8')};
 $('bExp').onclick=()=>baixar('backup_ponto_facial_'+dk(Date.now())+'.json',JSON.stringify({v:2,funcs:funcsRaw,regs,cfg:{lim:cfg.lim}}),'application/json');
 $('fImp').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
   try{const j=JSON.parse(await file.text());if(!Array.isArray(j.funcs)||!Array.isArray(j.regs))throw new Error('arquivo inválido');
     if(!(await dlg({title:'Restaurar backup?',text:j.funcs.length+' funcionários e '+j.regs.length+' registros. Itens repetidos não são duplicados.',ok:'Restaurar'})))return;
     const fi=new Set(funcsRaw.map(x=>x.id)),ri=new Set(regs.map(x=>x.id));funcsRaw=funcsRaw.concat(j.funcs.filter(x=>x&&!fi.has(x.id)));regs=regs.concat(j.regs.filter(x=>x&&!ri.has(x.id)).map(r=>({...r,dia:r.dia||dk(r.ts)})));
     if(saveFuncs()&&saveRegs()){syncFuncs();toast('Backup restaurado');renderAdmin()}}catch(err){dlg({title:'Não consegui ler o backup',text:String(err.message||err),cancel:null})}};
+function renderLocal(){const i=$('locInfo');
+  if(cfg.semTrava){i.textContent='Trava desligada: o ponto é aceito em qualquer lugar.';i.className='msg bad'}
+  else if(temObra()){i.textContent='Trava ativa: ponto aceito num raio de '+cfg.obra.raio+' m em volta de '+cfg.obra.lat+', '+cfg.obra.lng+'.';i.className='msg ok'}
+  else{i.textContent='Ainda não configurado: ninguém consegue bater o ponto até você salvar o local da obra.';i.className='msg bad'}
+  if(temObra()){$('cCoord').value=cfg.obra.lat+', '+cfg.obra.lng;$('cRaio').value=cfg.obra.raio;$('locMapa').href='https://www.google.com/maps?q='+cfg.obra.lat+','+cfg.obra.lng;$('locMapa').hidden=false}else $('locMapa').hidden=true}
+$('bLocAqui').onclick=async()=>{$('locInfo').textContent='Pegando sua localização…';$('locInfo').className='msg';
+  try{const c=await pegarLocal();$('cCoord').value=c.latitude.toFixed(6)+', '+c.longitude.toFixed(6);if(!$('cRaio').value)$('cRaio').value=200;$('locInfo').textContent='Localização pega (precisão de ±'+Math.round(c.accuracy)+' m). Confira o raio e toque em Salvar local.';$('locInfo').className='msg ok'}
+  catch(e){$('locInfo').textContent=e&&e.code===1?'Permita a localização para este site nas configurações do navegador.':'Não consegui pegar a localização. Ligue o GPS e tente de novo.';$('locInfo').className='msg bad'}};
+$('bLocSalvar').onclick=()=>{const m=$('cCoord').value.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+  if(!m){toast('Coordenadas inválidas. Ex.: -25.4284, -49.2733');return}const lat=+m[1],lng=+m[2];if(Math.abs(lat)>90||Math.abs(lng)>180){toast('Coordenadas fora do mapa');return}
+  const raio=Math.min(5000,Math.max(30,parseInt($('cRaio').value,10)||200));cfg.obra={lat:+lat.toFixed(6),lng:+lng.toFixed(6),raio};delete cfg.semTrava;saveCfg();renderLocal();toast('Local da obra salvo')};
+$('bLocTirar').onclick=async()=>{if(await dlg({title:'Desligar a trava?',text:'O ponto vai ser aceito em qualquer lugar, inclusive fora da obra.',ok:'Desligar'})){cfg.semTrava=true;saveCfg();renderLocal()}};
 $('cLim').onchange=()=>{cfg.lim=Number($('cLim').value);saveCfg();toast('Rigor atualizado')};
 $('bPin').onclick=async()=>{const n=await dlg({title:'Novo PIN',text:'Mínimo 4 dígitos.',input:true,ok:'Salvar'});if(n===null)return;if(n.length<4){toast('PIN muito curto');return}cfg.pin=await hash(n);saveCfg();toast('PIN alterado')};
 $('bZerar').onclick=async()=>{if(!(await dlg({title:'Apagar tudo?',text:'Apaga todos os funcionários e registros deste aparelho. Faça um backup antes.',ok:'Continuar'})))return;
   if((await dlg({title:'Confirme',text:'Digite APAGAR para confirmar.',input:true,ok:'Apagar tudo'}))==='APAGAR'){funcsRaw=[];regs=[];saveFuncs();saveRegs();syncFuncs();renderAdmin();toast('Tudo apagado')}};
 
-$('bBoasCad').onclick=()=>$('bCad').click();$('bJaTenho').onclick=()=>{LS.set('rp_visto',true);go('inicio')};
-if(!LS.get('rp_visto',false))go('boas');
-$('dDia').value=dk(Date.now());loadModels();
+$('dDia').value=dk(Date.now());reiniciar();loadModels();
 }
 </script>
 </body>
