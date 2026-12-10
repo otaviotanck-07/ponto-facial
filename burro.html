@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b42">
+<title>Filtro do burro</title>
+<style>
+:root{--navy:#102b42;--green:#00ce75}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1d2c;color:#fff;font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh;display:grid;place-items:center;padding:16px}
+.wrap{width:min(720px,100%);text-align:center}
+h1{margin:0 0 6px;font-size:28px}
+p{margin:0 0 18px;color:#b7c6d3}
+.stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;transition:background .3s}
+.badge.on{background:var(--green);color:var(--navy)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+button{font:700 17px system-ui,sans-serif;border:0;border-radius:14px;padding:14px 22px;background:var(--green);color:var(--navy);cursor:pointer}
+button.sec{background:#1f3a52;color:#fff}
+button[hidden]{display:none}
+#st{margin-top:12px;color:#b7c6d3;font-size:14px;min-height:21px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Filtro do burro</h1>
+  <p>Abra a câmera e faça um <b>L</b> com a mão (polegar e indicador abertos, os outros dedos fechados). O burro aparece na sua cara.</p>
+  <div class="stage"><video id="v" playsinline muted></video><canvas id="cv"></canvas><span class="badge" id="badge">Câmera desligada</span></div>
+  <div class="btns"><button id="bOn" disabled>Abrir câmera</button><button class="sec" id="bFoto" hidden>Tirar foto</button></div>
+  <div id="st">Carregando o detector de mão e rosto…</div>
+</div>
+<script type="module">
+import {FilesetResolver,HandLandmarker,FaceDetector} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+const $=id=>document.getElementById(id);
+const v=$('v'),cv=$('cv'),g=cv.getContext('2d');
+const POL=[[111.7,11.7],[117.3,15],[130,40],[143.3,66.7],[151.7,71.7],[163.3,68.3],[180,36.7],[191.7,10.7],[196.7,11.7],[200.7,23.3],[199.3,43.3],[192.7,63.3],[180,80],[183.3,93.3],[184,110],[179.3,128.3],[174,145],[169.3,160],[168.3,175],[165,189.3],[157.3,198],[143.3,200],[133.3,195],[126.7,181.7],[124,156.7],[122.7,133.3],[121.3,110],[122,95],[126.7,81.7],[116,65],[108.7,46.7],[106.7,28.3]];
+const OLHO={x:151.7,y:101.7},LARG=70.3;
+let burro=null;
+function montarBurro(img){
+  const S=3,xs=POL.map(p=>p[0]),ys=POL.map(p=>p[1]),x0=Math.min(...xs)-3,y0=Math.min(...ys)-3,x1=Math.max(...xs)+3,y1=Math.max(...ys)+3;
+  const c=document.createElement('canvas');c.width=Math.round((x1-x0)*S);c.height=Math.round((y1-y0)*S);const k=c.getContext('2d');
+  k.filter='blur(3px)';k.fillStyle='#fff';k.beginPath();POL.forEach(([x,y],i)=>{const X=(x-x0)*S,Y=(y-y0)*S;if(i)k.lineTo(X,Y);else k.moveTo(X,Y)});k.closePath();k.fill();k.filter='none';
+  k.globalCompositeOperation='source-in';k.imageSmoothingQuality='high';k.drawImage(img,-x0*S,-y0*S,img.naturalWidth*S,img.naturalHeight*S);
+  return {c,ox:(OLHO.x-x0)*S,oy:(OLHO.y-y0)*S,w:LARG*S};
+}
+const img=new Image();img.onload=()=>{burro=montarBurro(img)};img.onerror=()=>{$('st').textContent='Não achei a imagem do burro.'};img.src='1796919409839_image.png';
+
+let mao=null,rosto=null,pronto=false;
+async function criar(Tipo,fs,url,extra){
+  try{return await Tipo.createFromOptions(fs,{baseOptions:{modelAssetPath:url,delegate:'GPU'},runningMode:'VIDEO',...extra})}
+  catch(e){return await Tipo.createFromOptions(fs,{baseOptions:{modelAssetPath:url,delegate:'CPU'},runningMode:'VIDEO',...extra})}
+}
+(async()=>{
+  try{
+    const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    mao=await criar(HandLandmarker,fs,'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',{numHands:2});
+    rosto=await criar(FaceDetector,fs,'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',{});
+    pronto=true;$('bOn').disabled=false;$('st').textContent='Pronto. Toque em Abrir câmera.';
+  }catch(e){$('st').textContent='Erro ao carregar o detector: '+(e&&e.message||e)}
+})();
+
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function fazL(p){
+  const w=p[0],palma=dist(p[0],p[9]);
+  const aberto=(t,j)=>dist(w,p[t])>dist(w,p[j])*1.1;
+  const fechado=(t,j)=>dist(w,p[t])<dist(w,p[j])*1.05;
+  if(!aberto(8,6))return false;
+  if(!(fechado(12,10)&&fechado(16,14)&&fechado(20,18)))return false;
+  if(dist(p[4],p[5])<palma*0.55)return false;
+  const a={x:p[8].x-p[5].x,y:p[8].y-p[5].y},b={x:p[4].x-p[2].x,y:p[4].y-p[2].y};
+  const cos=(a.x*b.x+a.y*b.y)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)||1);
+  const ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
+  return ang>45&&ang<135;
+}
+
+let ligado=false,stream=null,lCont=0,ate=0,ultimo=-1;
+function desenhar(faces,ativo,W,H){
+  g.clearRect(0,0,W,H);if(!ativo||!burro)return;
+  for(const f of faces){
+    const bb=f.boundingBox,kp=f.keypoints||[];
+    let ex,ey,ang=0;
+    if(kp.length>=2){const e1={x:kp[0].x*W,y:kp[0].y*H},e2={x:kp[1].x*W,y:kp[1].y*H};ex=(e1.x+e2.x)/2;ey=(e1.y+e2.y)/2;ang=Math.atan2(e2.y-e1.y,e2.x-e1.x);if(Math.abs(ang)>Math.PI/2)ang+=ang>0?-Math.PI:Math.PI}
+    else{ex=bb.originX+bb.width/2;ey=bb.originY+bb.height*0.38}
+    const s=bb.width*1.2/burro.w;
+    g.save();g.translate(ex,ey);g.rotate(ang);g.drawImage(burro.c,-burro.ox*s,-burro.oy*s,burro.c.width*s,burro.c.height*s);g.restore();
+  }
+}
+function loop(){
+  if(!ligado)return;
+  const W=v.videoWidth,H=v.videoHeight;
+  if(W&&cv.width!==W){cv.width=W;cv.height=H}
+  if(pronto&&W&&v.currentTime!==ultimo){
+    ultimo=v.currentTime;const t=performance.now();
+    try{
+      const hs=mao.detectForVideo(v,t);
+      const temL=(hs.landmarks||[]).some(lm=>fazL(lm.map(q=>({x:q.x*W,y:q.y*H}))));
+      lCont=temL?lCont+1:0;if(lCont>=3)ate=t+1500;
+      const fr=rosto.detectForVideo(v,t+1);
+      const ativo=t<ate;desenhar(fr.detections||[],ativo,W,H);
+      const bd=$('badge');bd.textContent=ativo?'Modo burro ativado!':(temL?'Segura o L…':'Faça um L com a mão');bd.classList.toggle('on',ativo);
+    }catch(e){}
+  }
+  requestAnimationFrame(loop);
+}
+async function abrir(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    v.srcObject=stream;await v.play();ligado=true;$('bOn').textContent='Desligar câmera';$('bFoto').hidden=false;$('st').textContent='';requestAnimationFrame(loop);
+  }catch(e){$('st').textContent='Não deu para abrir a câmera. Libere a permissão no navegador.'}
+}
+function fechar(){ligado=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null;g.clearRect(0,0,cv.width,cv.height);$('bOn').textContent='Abrir câmera';$('bFoto').hidden=true;$('badge').textContent='Câmera desligada';$('badge').classList.remove('on')}
+$('bOn').onclick=()=>ligado?fechar():abrir();
+$('bFoto').onclick=()=>{
+  const W=v.videoWidth,H=v.videoHeight,o=document.createElement('canvas');o.width=W;o.height=H;const k=o.getContext('2d');
+  k.translate(W,0);k.scale(-1,1);k.drawImage(v,0,0,W,H);k.drawImage(cv,0,0,W,H);
+  o.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='burro.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png');
+};
+</script>
+</body>
+</html>
