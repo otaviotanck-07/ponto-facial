@@ -96,14 +96,14 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
 .quem small{display:block;color:var(--mut);font-size:13px}
 .samples{display:flex;gap:12px;margin:4px 0 16px}
 .samples[hidden]{display:none}
-.samples div{width:88px;height:88px;border-radius:16px;border:2px dashed #cdd8e1;display:grid;place-items:center;color:#9aabb9;font:700 18px Montserrat,sans-serif;overflow:hidden;transition:border-color .3s,transform .3s var(--ease)}
+.samples div{width:88px;height:88px;border-radius:16px;border:2px dashed #cdd8e1;display:grid;place-items:center;color:#9aabb9;font:700 13px Montserrat,sans-serif;text-align:center;line-height:1.2;overflow:hidden;transition:border-color .3s,transform .3s var(--ease)}
 .samples canvas{width:100%;height:100%;animation:pop .35s var(--ease)}
 .samples div.f{border:2px solid var(--green);transform:scale(1.03)}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 .msg{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:500}
 .msg:empty{display:none}
 .msg.bad{background:var(--badbg);color:var(--bad)}.msg.ok{background:var(--gbg);color:#08784a}
-.shoot{width:100%;min-height:76px;font:800 22px Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 30px rgba(0,206,117,.3)}
+.shoot{width:100%;min-height:76px;font:800 clamp(17px,4.6vw,22px) Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 30px rgba(0,206,117,.3)}
 .shoot svg{width:30px;height:30px}
 .done{text-align:center}
 .ring{width:96px;height:96px;border-radius:50%;background:var(--gbg);display:grid;place-items:center;margin:0 auto 18px;animation:pop .5s var(--ease)}
@@ -148,7 +148,7 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
     <div class="card passo" id="p2" hidden>
       <div class="quem" id="quem"></div>
       <h3 id="p2t">Foto do rosto</h3><p class="sub" id="p2s"></p>
-      <div class="samples" id="samples" hidden><div>1</div><div>2</div><div>3</div></div>
+      <div class="samples" id="samples" hidden><div>Frente</div><div>Um lado</div><div>Outro lado</div></div>
       <button class="pri shoot" id="bFoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="bFotoTxt">Tirar foto</span></button>
       <p class="msg" id="capMsg" style="margin-top:16px"></p>
       <div class="row" style="margin-top:18px"><button id="bVoltar2">Voltar</button><label class="btn" id="galWrap" hidden>Usar foto da galeria<input type="file" id="inGal" accept="image/*" multiple hidden></label></div>
@@ -235,7 +235,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--soft)}
 </main>
 
 <style>
-.ov{position:fixed;inset:0;background:rgba(16,43,66,.45);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:20;padding:16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.ov{position:fixed;inset:0;background:rgba(16,43,66,.45);backdrop-filter:blur(3px);display:grid;place-items:center;align-items:safe center;overflow-y:auto;z-index:20;padding:16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .ov.open{opacity:1;visibility:visible}
 .dlg{background:#fff;border-radius:22px;padding:24px;width:min(440px,100%);box-shadow:var(--sh2);transform:translateY(14px) scale(.97);transition:transform .3s var(--ease)}
 .ov.open .dlg{transform:none}
@@ -252,6 +252,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--soft)}
 </style>
 <div class="ov" id="camOv"><div class="dlg camdlg" role="dialog" aria-modal="true" aria-labelledby="camT"><h3 id="camT">Foto</h3><div class="cam"><video id="v" playsinline muted></video><canvas id="vo"></canvas><div class="guide" id="guide"></div></div><p class="hint" id="camMsg"></p><div class="row"><button id="camC">Cancelar</button><label class="btn" id="camFile" hidden>Usar uma foto<input type="file" id="inCamFile" accept="image/*" capture="user" hidden></label><button class="pri" id="camO" disabled>Tirar foto</button></div></div></div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dX" style="margin:0"></p><input id="dI" type="password" inputmode="numeric" autocomplete="off" hidden><div class="row"><button id="dC">Cancelar</button><button class="pri" id="dO">OK</button></div></div></div>
+<div class="ov" id="busy" style="z-index:25"><div class="dlg" style="text-align:center;width:auto;padding:26px 34px"><span class="spin" style="display:inline-block;width:30px;height:30px;border-width:3px"></span><p style="margin:12px 0 0;font-weight:600;color:var(--navy)">Analisando a foto…</p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
@@ -334,7 +335,7 @@ const v=$('v'),vo=$('vo');let stream=null,camRes=null,camOpen=false;
 function abrirCamera(titulo){return new Promise(async res=>{
   camRes=res;camOpen=true;$('camT').textContent=titulo;openOv($('camOv'));$('camO').disabled=true;$('camO').hidden=false;$('camFile').hidden=true;$('guide').classList.remove('ok');$('camMsg').textContent='Abrindo a câmera…';vo.getContext('2d').clearRect(0,0,vo.width,vo.height);
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});if(!camOpen){parar();return}
-    v.srcObject=stream;await v.play();$('camMsg').textContent='Encaixe o rosto no círculo.';camLoop()}
+    v.srcObject=stream;await v.play();$('camO').disabled=false;$('camMsg').textContent='Encaixe o rosto no círculo e toque em Tirar foto.';camLoop()}
   catch(e){$('camMsg').textContent='Não deu para abrir a câmera. Libere a permissão no navegador ou use uma foto.';$('camO').hidden=true;$('camFile').hidden=false}
 })}
 function parar(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
@@ -343,12 +344,12 @@ async function camLoop(){if(!camOpen||!stream)return;
   if(v.readyState>=2){try{const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5}));if(!camOpen)return;
     if(vo.width!==v.videoWidth){vo.width=v.videoWidth;vo.height=v.videoHeight}const g=vo.getContext('2d');g.clearRect(0,0,vo.width,vo.height);
     if(r){const b=r.box;g.lineWidth=4;g.strokeStyle='#00ce75';g.beginPath();if(g.roundRect)g.roundRect(b.x,b.y,b.width,b.height,16);else g.rect(b.x,b.y,b.width,b.height);g.stroke()}
-    $('camO').disabled=!r;$('guide').classList.toggle('ok',!!r);$('camMsg').textContent=r?'Rosto encontrado. Toque em Tirar foto.':'Encaixe o rosto no círculo.'}catch(e){}}
-  setTimeout(camLoop,200)}
+    $('guide').classList.toggle('ok',!!r);$('camMsg').textContent=r?'Rosto encontrado. Toque em Tirar foto.':'Encaixe o rosto no círculo e toque em Tirar foto.'}catch(e){}}
+  setTimeout(camLoop,350)}
 $('camO').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0);fecharCamera({canvas:c})};
 $('camC').onclick=()=>fecharCamera(null);
 $('inCamFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fecharCamera({file:f})};
-async function capturar(t){const r=await abrirCamera(t);if(!r)return null;return r.canvas?analisarCanvas(r.canvas):analisarArquivo(r.file)}
+async function capturar(t){const r=await abrirCamera(t);if(!r)return null;$('busy').classList.add('open');try{await new Promise(z=>setTimeout(z,80));return r.canvas?await analisarCanvas(r.canvas):await analisarArquivo(r.file)}finally{$('busy').classList.remove('open')}}
 
 const temObra=()=>!!(cfg.obra&&isFinite(cfg.obra.lat)&&isFinite(cfg.obra.lng));
 function distM(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))}
@@ -400,12 +401,14 @@ function abrirP2(){
   const p=modo==='novo'?dados:sel;
   $('quem').innerHTML=`<span class="av">${esc(ini(p.nome))}</span><span><b>${esc(p.nome)}</b><small>${esc(p.func||'—')}${p.mat?' · mat. '+esc(p.mat):''}</small></span>`;
   $('capMsg').textContent='';$('capMsg').className='msg';
-  if(modo==='novo'){$('p2t').textContent='Fotos do rosto';$('p2s').textContent='Tire 3 fotos de frente, sem boné nem óculos escuros, com boa luz. Mexa um pouco a cabeça entre elas.';$('samples').hidden=false;$('galWrap').hidden=false;updP2()}
+  if(modo==='novo'){$('p2t').textContent='Fotos do rosto';$('p2s').textContent='Tire 3 fotos, sem boné nem óculos escuros e com boa luz: a 1ª de frente com o rosto centralizado, a 2ª com o rosto virado para um lado e a 3ª virado para o outro lado.';$('samples').hidden=false;$('galWrap').hidden=false;updP2()}
   else{$('p2t').textContent='Foto para conferir';$('p2s').textContent='Ao tocar no botão, permita a localização e tire uma foto de frente. O sistema confere se você está na obra e se o rosto é de '+sel.nome.split(' ')[0]+'.';$('samples').hidden=true;$('galWrap').hidden=true;$('bFotoTxt').textContent='Tirar foto';$('bFoto').disabled=false}
   mostrar('p2',2)}
 $('bVoltar2').onclick=()=>mostrar('p1b',1);
-function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=String(i+1)});
-  $('bFotoTxt').textContent='Tirar foto '+Math.min(amostras.length+1,3)+' de 3'}
+function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=['Frente','Um lado','Outro lado'][i]});
+  $('bFotoTxt').textContent=['Tirar foto 1: de frente','Tirar foto 2: virado para um lado','Tirar foto 3: virado para o outro lado'][Math.min(amostras.length,2)]}
+const POSE=['Foto 1 de 3: rosto de frente, centralizado','Foto 2 de 3: vire o rosto para um lado','Foto 3 de 3: vire o rosto para o outro lado'];
+function yawOf(det){const p=det.landmarks.positions,m=(a,b)=>{let x=0,y=0;for(let k=a;k<=b;k++){x+=p[k].x;y+=p[k].y}return {x:x/(b-a+1),y:y/(b-a+1)}},L=m(36,41),R=m(42,47),dist=Math.hypot(R.x-L.x,R.y-L.y)||1;return (p[30].x-(L.x+R.x)/2)/dist}
 function msg(t,c){$('capMsg').textContent=t;$('capMsg').className='msg '+(c||'')}
 
 async function processar(r){
@@ -413,8 +416,12 @@ async function processar(r){
   if(!det){msg('Não achei um rosto nessa foto. Tire outra, de frente e com boa luz.','bad');return}
   if(modo==='novo'){
     const x=melhor(det.descriptor);if(x.f&&x.d<0.45){msg('Esse rosto já está cadastrado como '+x.f.nome+'. Volte e escreva o nome e sobrenome igual ao cadastro.','bad');return}
-    const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det});updP2();
-    if(amostras.length<3){msg('Foto '+amostras.length+' de 3 ok. Mais '+(3-amostras.length)+'.','ok');return}
+    const k=amostras.length,y=yawOf(det);
+    if(k===0&&Math.abs(y)>0.12){msg('A foto 1 precisa ser de frente, com o rosto centralizado. Olhe direto para a câmera e tire de novo.','bad');return}
+    if(k===1&&Math.abs(y)<0.09){msg('Na foto 2 vire um pouco mais o rosto para um dos lados e tire de novo.','bad');return}
+    if(k===2&&(Math.abs(y)<0.09||Math.sign(y)===Math.sign(amostras[1].y))){msg('Na foto 3 vire o rosto para o OUTRO lado (o contrário da foto 2) e tire de novo.','bad');return}
+    const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det,y});updP2();
+    if(amostras.length<3){msg(amostras.length===1?'Foto 1 ok! Agora vire o rosto um pouco para um lado.':'Foto 2 ok! Agora vire o rosto para o outro lado.','ok');return}
     const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
     if(!saveFuncs()){funcsRaw.pop();amostras.pop();updP2();return}
     syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');pend={f:sel,d:0,c:amostras[0].src,det:amostras[0].det,ola:'Cadastro feito, '+sel.nome.split(' ')[0]+'!'};tentarPend();return}
@@ -428,8 +435,8 @@ async function tentarPend(){msg('Verificando sua localização…');$('bFoto').d
 $('bFoto').onclick=async()=>{if(!ready){toast('Aguarde o reconhecimento carregar');return}
   if(pend){tentarPend();return}
   if(modo==='ponto'){msg('Verificando sua localização…');$('bFoto').disabled=true;const L=await verificarLocal();$('bFoto').disabled=false;if(!L.ok){msg(L.motivo,'bad');return}local=L;msg('Localização confirmada: você está na obra.','ok')}
-  processar(await capturar(modo==='novo'?'Foto '+(amostras.length+1)+' de 3':'Foto para conferir'))};
-$('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!ready){toast('Aguarde o reconhecimento carregar');return}for(const f of fs){if(view!=='proc'||passoAtual!==2)break;try{await processar(await analisarArquivo(f))}catch(err){msg('Erro ao ler a foto.','bad')}}};
+  processar(await capturar(modo==='novo'?POSE[Math.min(amostras.length,2)]:'Foto para conferir'))};
+$('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!ready){toast('Aguarde o reconhecimento carregar');return}for(const f of fs){if(view!=='proc'||passoAtual!==2)break;try{$('busy').classList.add('open');await new Promise(z=>setTimeout(z,80));const r=await analisarArquivo(f);$('busy').classList.remove('open');await processar(r)}catch(err){$('busy').classList.remove('open');msg('Erro ao ler a foto.','bad')}}};
 
 const regsDia=k=>regs.filter(r=>r.dia===k).sort((a,b)=>a.ts-b.ts);
 const ultimo=fid=>regsDia(dk(Date.now())).filter(r=>r.fid===fid).pop();
