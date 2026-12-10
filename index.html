@@ -384,7 +384,7 @@ $('bNovo').onclick=()=>{const q=$('busca').value.trim().replace(/\s+/g,' ');if(q
 const idadeOk=()=>{const n=parseInt($('fIdade').value,10);return n>=14&&n<=90};
 function updP1b(){$('bNext').disabled=!($('fNome').value.trim().length>=2&&$('fSob').value.trim().length>=2&&idadeOk()&&$('fFunc').value.trim()&&$('fLgpd').checked)}
 ['fNome','fSob','fIdade'].forEach(id=>$(id).addEventListener('input',updP1b));$('fFunc').addEventListener('change',updP1b);
-const FUNC_PADRAO=['Ajudante','Almoxarife','Apontador','Armador','Carpinteiro','Eletricista','Encanador','Encarregado','Engenheiro','Mestre de obras','Motorista','Operador de máquinas','Pedreiro','Pintor','Servente','Soldador','Técnico de segurança','Topógrafo'];
+const FUNC_PADRAO=['Ajudante','Almoxarife','Apontador','Armador','Carpinteiro','Eletricista','Encanador','Encarregado','Engenheiro','Estagiário','Mestre de obras','Motorista','Operador de máquinas','Pedreiro','Pintor','Servente','Soldador','Técnico de segurança','Topógrafo'];
 const funcoes=()=>Array.isArray(cfg.funcoes)&&cfg.funcoes.length?cfg.funcoes:FUNC_PADRAO;
 function encherFuncoes(){const s=$('fFunc'),v=s.value;s.innerHTML='<option value="">Escolha sua função</option>'+funcoes().map(f=>`<option>${esc(f)}</option>`).join('');s.value=funcoes().includes(v)?v:''}
 encherFuncoes();$('fLgpd').addEventListener('change',updP1b);
