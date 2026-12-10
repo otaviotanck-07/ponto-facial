@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponto facial Redram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#121315);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#17181a,#f1f1ee);--mut:light-dark(#5f6368,#a3a6ab);--line:light-dark(#dcdad3,#30333a);--yel:#f5b800;--asf:#1f2226;--ok:light-dark(#1d7f46,#3fbf73);--bad:light-dark(#c62828,#ef6b6b);--warn:light-dark(#8a5a00,#f5c766);--te:light-dark(#e3f4ea,#173b26);--ts:light-dark(#fdecd2,#3d2e10)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.clock,.big,.who{font-family:"Barlow Condensed",Inter,sans-serif}
+button,.btn{font:600 16px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--yel);border-color:var(--yel);color:#17181a}
+.del{color:var(--bad)}
+.hint{color:var(--mut);font-size:14px;margin:6px 0}
+header{background:var(--asf);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:30px;line-height:1.05}
+header small{color:#c9cbcf;display:block;font-size:13px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border-color:#4a4e55;font-size:15px}
+nav button.on{background:var(--yel);color:#17181a;border-color:var(--yel)}
+.stripe{height:8px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,var(--asf) 14px 28px)}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 10px;font-size:26px;line-height:1.1}
+.mt{margin-top:16px}
+.totem{background:var(--asf);color:#fff;border-radius:18px;padding:22px;text-align:center}
+.clock{font-size:clamp(60px,14vw,104px);line-height:1;font-weight:700;letter-spacing:.02em}
+.date{color:#c9cbcf;margin:4px 0 18px}
+.shoot{width:100%;min-height:96px;font:700 34px "Barlow Condensed",sans-serif;background:var(--yel);color:#17181a;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:14px}
+.shoot svg{width:40px;height:40px}
+.load{color:#c9cbcf;font-size:14px;margin-top:10px;min-height:21px}
+.res{margin-top:16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.res[hidden]{display:none}
+.res canvas{width:96px;height:96px;border-radius:12px;background:#000}
+.status{font-weight:600}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
+.who{font-size:32px;line-height:1.05;font-weight:700;margin:2px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.big{font-size:26px;min-height:60px}
+.sug{outline:3px solid var(--ok);outline-offset:2px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px 0;min-height:0;font-weight:500}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.e{background:var(--te);color:var(--ok)}.tag.s{background:var(--ts);color:var(--warn)}
+.empty{color:var(--mut);padding:12px 0}
+.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=date],select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 150px}
+.btn{display:inline-flex;align-items:center;justify-content:center;margin:0;text-align:center}
+.samples{display:flex;gap:10px;margin:10px 0}
+.samples div{width:72px;height:72px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:13px;overflow:hidden}
+.samples canvas{width:100%;height:100%}
+.samples div.f{border:2px solid var(--ok)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(420px,100%)}
+.dlg h3{margin:0 0 8px;font-size:24px}
+.dlg input{width:100%;font:20px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px;letter-spacing:.2em}
+.dlg .row{margin-top:16px}
+.camdlg{width:min(560px,100%)}
+.cam{position:relative;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--asf);color:#fff;padding:14px 20px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:30;max-width:90vw}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ponto facial</h1><small>RH Redram · presença da obra</small></div>
+  <nav id="tabs">
+    <button data-t="ponto" class="on">Bater ponto</button>
+    <button data-t="cad">Funcionários</button>
+    <button data-t="reg">Registros</button>
+    <button data-t="cfg">Ajustes</button>
+  </nav>
+</header>
+<div class="stripe"></div>
+
+<main>
+<section id="s-ponto">
+  <div class="grid">
+    <div class="totem">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+      <button class="shoot" id="bShoot" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Bater ponto</button>
+      <div class="load" id="load">Carregando o reconhecimento facial…</div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="status" id="status">Toque em <b>Bater ponto</b> e olhe para a câmera.</div>
+        <div class="res" id="res" hidden>
+          <canvas id="thumb" width="192" height="192"></canvas>
+          <div>
+            <div class="who" id="cNome"></div>
+            <div class="hint" id="cInfo"></div>
+            <div id="cBtns" hidden>
+              <div class="btns"><button class="big" id="bEnt">Entrada</button><button class="big" id="bSai">Saída</button></div>
+              <button class="link" id="bCanc">Não sou eu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>Hoje</h2>
+        <ul class="list" id="hoje"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s-cad" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Novo funcionário</h2>
+      <label for="fNome">Nome completo</label><input type="text" id="fNome" autocomplete="off">
+      <label for="fFunc">Função</label><input type="text" id="fFunc" placeholder="Ex.: pedreiro, servente, armador" autocomplete="off">
+      <label>Fotos do rosto (3)</label>
+      <div class="samples" id="samples"><div>1</div><div>2</div><div>3</div></div>
+      <div class="row">
+        <button class="pri" id="bFoto">Tirar foto</button>
+        <label class="btn">Escolher da galeria<input type="file" id="inGal" accept="image/*" multiple hidden></label>
+      </div>
+      <p class="hint" id="capMsg">Rosto de frente, sem boné nem óculos escuros, com boa luz. Mude um pouco o ângulo entre as fotos.</p>
+      <label class="chk"><input type="checkbox" id="fLgpd"> O funcionário autorizou por escrito o uso da biometria facial para controle de presença (LGPD).</label>
+      <div class="row mt"><button id="bSalvar" class="pri" disabled>Salvar funcionário</button><button id="bLimpar">Limpar</button></div>
+    </div>
+    <div class="card">
+      <h2>Cadastrados <span id="nFunc" class="hint"></span></h2>
+      <ul class="list" id="lFunc"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="s-reg" hidden>
+  <div class="card">
+    <div class="row">
+      <div><label for="rDe">De</label><input type="date" id="rDe"></div>
+      <div><label for="rAte">Até</label><input type="date" id="rAte"></div>
+      <div><label for="rQuem">Funcionário</label><select id="rQuem"><option value="">Todos</option></select></div>
+      <button id="bCsv" class="pri">Baixar planilha</button>
+    </div>
+  </div>
+  <div class="card mt"><h2>Resumo por dia</h2><div class="scroll"><table id="tRes"></table></div></div>
+  <div class="card mt"><h2>Todos os registros</h2><div class="scroll"><table id="tReg"></table></div></div>
+</section>
+
+<section id="s-cfg" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Backup</h2>
+      <p>Os dados ficam guardados <b>neste aparelho</b>. Faça backup toda semana e use o arquivo para passar os cadastros para outro celular ou tablet.</p>
+      <div class="row"><button id="bExp" class="pri">Baixar backup</button><label class="btn">Restaurar backup<input type="file" id="fImp" accept=".json,application/json" hidden></label></div>
+      <p class="hint" id="bkpInfo"></p>
+    </div>
+    <div class="card">
+      <h2>Ajustes</h2>
+      <label for="cLim">Rigor do reconhecimento</label>
+      <select id="cLim"><option value="0.45">Alto: menos chance de confundir, pode pedir outra foto</option><option value="0.5">Normal (recomendado)</option><option value="0.55">Baixo: reconhece mais fácil, mais risco de confundir</option></select>
+      <div class="row mt"><button id="bPin">Trocar PIN do admin</button><button id="bZerar" class="del">Apagar tudo</button></div>
+      <p class="hint">Privacidade: o sistema não guarda fotos, só um código numérico de cada rosto.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="camOv" hidden><div class="dlg camdlg" role="dialog" aria-modal="true" aria-labelledby="camT">
+  <h3 id="camT">Bater ponto</h3>
+  <div class="cam"><video id="v" playsinline muted></video><canvas id="vo"></canvas></div>
+  <p class="hint" id="camMsg"></p>
+  <div class="row"><button id="camC">Cancelar</button><label class="btn" id="camFile" hidden>Usar uma foto<input type="file" id="inCamFile" accept="image/*" capture="user" hidden></label><button id="camO" class="pri" disabled>Tirar foto</button></div>
+</div></div>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dX" style="margin:0"></p><input id="dI" type="password" inputmode="numeric" autocomplete="off" hidden><div class="row"><button id="dC">Cancelar</button><button id="dO" class="pri">OK</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script>
+{
+const MODELS='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dBR=k=>String(k).split('-').reverse().join('/');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const dur=ms=>{const m=Math.round(ms/60000);return Math.floor(m/60)+'h'+pad(m%60)};
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
+
+/* armazenamento no aparelho */
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Não foi possível salvar neste aparelho');return false}}};
+let funcsRaw=LS.get('rp_func',[]),regs=LS.get('rp_reg',[]),cfg=LS.get('rp_cfg',{lim:0.5,pin:null});
+const enc=f=>{const b=new Uint8Array(new Float32Array(f).buffer);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+const dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Float32Array(u.buffer)};
+let funcs=[];
+function syncFuncs(){funcs=funcsRaw.map(x=>({...x,ds:(x.d||[]).map(dec)}))}
+syncFuncs();
+const saveFuncs=()=>LS.set('rp_func',funcsRaw),saveRegs=()=>LS.set('rp_reg',regs),saveCfg=()=>LS.set('rp_cfg',cfg);
+
+/* diálogo */
+function dlg({title,text='',input=false,ok='OK',cancel='Cancelar'}){
+  return new Promise(res=>{
+    $('dT').textContent=title;$('dX').textContent=text;$('dI').hidden=!input;$('dI').value='';
+    $('dO').textContent=ok;$('dC').hidden=!cancel;$('dC').textContent=cancel||'';$('ov').hidden=false;
+    (input?$('dI'):$('dO')).focus();
+    const end=v=>{$('ov').hidden=true;$('dO').onclick=$('dC').onclick=$('dI').onkeydown=null;res(v)};
+    $('dO').onclick=()=>end(input?$('dI').value.trim():true);
+    $('dC').onclick=()=>end(input?null:false);
+    $('dI').onkeydown=e=>{if(e.key==='Enter')$('dO').click()};
+  });
+}
+
+/* relógio */
+function tick(){const d=new Date();$('clock').textContent=hm(d);const s=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('date').textContent=s.charAt(0).toUpperCase()+s.slice(1)}
+tick();setInterval(tick,1000);
+
+/* modelos */
+let ready=false;
+async function loadModels(){
+  if(typeof faceapi==='undefined'){$('load').textContent='Não foi possível carregar o reconhecimento facial. Recarregue a página.';return}
+  try{
+    await faceapi.tf.ready();
+    $('load').textContent='Carregando reconhecimento facial (1/3)…';await faceapi.nets.tinyFaceDetector.loadFromUri(MODELS);
+    $('load').textContent='Carregando reconhecimento facial (2/3)…';await faceapi.nets.faceLandmark68Net.loadFromUri(MODELS);
+    $('load').textContent='Carregando reconhecimento facial (3/3)…';await faceapi.nets.faceRecognitionNet.loadFromUri(MODELS);
+    ready=true;$('bShoot').disabled=false;$('load').textContent='A câmera só abre quando você toca no botão.';
+  }catch(e){$('load').textContent='Erro ao carregar o reconhecimento: '+(e&&e.message||e)}
+}
+
+/* análise de imagem */
+const optsFoto=()=>new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.4});
+async function analisarCanvas(c){return {c,det:await faceapi.detectSingleFace(c,optsFoto()).withFaceLandmarks().withFaceDescriptor()}}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('imagem inválida'))};i.src=u})}
+async function analisarArquivo(file){
+  const img=await loadImg(file),k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return analisarCanvas(c);
+}
+function recorte(src,det,dst){
+  const g=dst.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,dst.width,dst.height);
+  if(!det){const s=Math.min(src.width,src.height);g.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,dst.width,dst.height);return}
+  const b=det.detection.box,s=Math.max(b.width,b.height)*1.5,x=b.x+b.width/2-s/2,y=b.y+b.height/2-s/2;
+  g.drawImage(src,x,y,s,s,0,0,dst.width,dst.height);
+}
+function melhor(desc){let f=null,d=9;for(const p of funcs)for(const s of p.ds){const x=faceapi.euclideanDistance(desc,s);if(x<d){d=x;f=p}}return {f,d}}
+
+/* câmera: só liga quando um botão chama abrirCamera() e desliga ao fechar */
+const v=$('v'),vo=$('vo');let stream=null,camRes=null,camOpen=false,camDet=null;
+async function abrirCamera(titulo){
+  return new Promise(async res=>{
+    camRes=res;camOpen=true;camDet=null;$('camT').textContent=titulo;$('camOv').hidden=false;$('camO').disabled=true;$('camFile').hidden=true;$('camO').hidden=false;
+    $('camMsg').textContent='Abrindo a câmera…';vo.getContext('2d').clearRect(0,0,vo.width,vo.height);
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+      if(!camOpen){pararCamera();return}
+      v.srcObject=stream;await v.play();$('camMsg').textContent='Olhe para a câmera, de frente.';camLoop();
+    }catch(e){
+      $('camMsg').textContent=location.protocol==='http:'&&location.hostname!=='localhost'?'A câmera só funciona com o site em https.':'Não deu para abrir a câmera. Libere a permissão no navegador ou use uma foto.';
+      $('camO').hidden=true;$('camFile').hidden=false;
+    }
+  });
+}
+function pararCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
+function fecharCamera(r){camOpen=false;pararCamera();$('camOv').hidden=true;const f=camRes;camRes=null;if(f)f(r)}
+async function camLoop(){
+  if(!camOpen||!stream)return;
+  if(v.readyState>=2){
+    try{
+      const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5}));
+      if(!camOpen)return;camDet=r||null;
+      if(vo.width!==v.videoWidth){vo.width=v.videoWidth;vo.height=v.videoHeight}
+      const g=vo.getContext('2d');g.clearRect(0,0,vo.width,vo.height);
+      if(r){const b=r.box;g.lineWidth=4;g.strokeStyle='#f5b800';g.strokeRect(b.x,b.y,b.width,b.height)}
+      $('camO').disabled=!r;$('camMsg').textContent=r?'Rosto encontrado. Toque em Tirar foto.':'Olhe para a câmera, de frente.';
+    }catch(e){}
+  }
+  setTimeout(camLoop,200);
+}
+$('camO').onclick=()=>{
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  fecharCamera({canvas:c});
+};
+$('camC').onclick=()=>fecharCamera(null);
+$('inCamFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fecharCamera({file:f})};
+async function capturar(titulo){const r=await abrirCamera(titulo);if(!r)return null;return r.canvas?analisarCanvas(r.canvas):analisarArquivo(r.file)}
+
+/* bater ponto */
+function setStatus(t,c){const e=$('status');e.textContent=t;e.className='status '+(c||'')}
+let cur=null,resT;
+$('bShoot').onclick=async()=>{
+  if(!ready)return;closeRes();
+  const r=await capturar('Bater ponto');if(!r){setStatus('Toque em Bater ponto e olhe para a câmera.');return}
+  setStatus('Reconhecendo…');
+  try{
+    const {c,det}=r;$('res').hidden=false;recorte(c,det,$('thumb'));
+    if(!det){$('cNome').textContent='Sem rosto';$('cInfo').textContent='Não encontrei um rosto. Tente de novo, de frente e com luz.';setStatus('Tente de novo.','bad');return}
+    if(!funcs.length){$('cNome').textContent='Ninguém cadastrado';$('cInfo').textContent='Cadastre os funcionários na aba Funcionários.';setStatus('Sem cadastros.','warn');return}
+    const m=melhor(det.descriptor);
+    if(!m.f||m.d>=cfg.lim){$('cNome').textContent='Não reconhecido';$('cInfo').textContent='Tente de novo, de frente. Se continuar, procure o RH.';setStatus('Rosto não reconhecido.','bad');return}
+    abrir(m.f,m.d);
+  }finally{clearTimeout(resT);resT=setTimeout(()=>{closeRes();setStatus('Toque em Bater ponto e olhe para a câmera.')},30000)}
+};
+const regsDia=k=>regs.filter(r=>r.dia===k).sort((a,b)=>a.ts-b.ts);
+function ultimo(fid){return regsDia(dk(Date.now())).filter(r=>r.fid===fid).pop()}
+function abrir(f,d){
+  cur={f,d};const l=ultimo(f.id);
+  $('cNome').textContent=f.nome;
+  $('cInfo').textContent=(f.func?f.func+' · ':'')+'semelhança '+Math.round((1-d)*100)+'%'+(l?' · último: '+l.tipo+' às '+hm(l.ts):'');
+  const sai=l&&l.tipo==='Entrada';
+  $('bEnt').className='big'+(sai?'':' pri sug');$('bSai').className='big'+(sai?' pri sug':'');
+  $('cBtns').hidden=false;setStatus('É você? Escolha o registro.','ok');
+}
+function closeRes(){$('res').hidden=true;$('cBtns').hidden=true;cur=null}
+function registrar(tipo){
+  if(!cur)return;const {f,d}=cur,l=ultimo(f.id);
+  if(l&&l.tipo===tipo&&Date.now()-l.ts<2*60000){toast(tipo+' de '+f.nome+' já foi registrada agora há pouco');closeRes();return}
+  const ts=Date.now();regs.push({id:uid(),fid:f.id,nome:f.nome,func:f.func||'',tipo,ts,dia:dk(ts),sim:Math.round((1-d)*100)});
+  if(saveRegs()){toast('✔ '+tipo+' de '+f.nome+' às '+hm(ts));setStatus(tipo+' registrada: '+f.nome+' às '+hm(ts),'ok')}
+  closeRes();renderHoje();
+}
+$('bEnt').onclick=()=>registrar('Entrada');$('bSai').onclick=()=>registrar('Saída');
+$('bCanc').onclick=()=>{closeRes();setStatus('Tente de novo, de frente para a câmera.','warn')};
+function renderHoje(){
+  const h=regsDia(dk(Date.now())).reverse();
+  $('hoje').innerHTML=h.length?h.slice(0,40).map(r=>`<li><span>${esc(r.nome)}</span><span><span class="tag ${r.tipo==='Entrada'?'e':'s'}">${esc(r.tipo)}</span> <span class="t">${hm(r.ts)}</span></span></li>`).join(''):'<li class="empty">Nenhum registro hoje ainda.</li>';
+}
+let ultDia=dk(Date.now());setInterval(()=>{if(dk(Date.now())!==ultDia){ultDia=dk(Date.now());renderHoje()}},60000);
+
+/* PIN */
+let adminOk=false;
+async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('redram:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of 'redram:'+t)h=(h*31+c.charCodeAt(0))|0;return 'h'+h}}
+async function pin(){
+  if(adminOk)return true;
+  if(!cfg.pin){
+    const n=await dlg({title:'Criar PIN do admin',text:'Crie um PIN (mínimo 4 dígitos) para proteger cadastros e registros.',input:true,ok:'Criar'});
+    if(n===null)return false;if(n.length<4){await dlg({title:'PIN muito curto',text:'Use pelo menos 4 dígitos.',cancel:null});return false}
+    cfg.pin=await hash(n);saveCfg();adminOk=true;return true;
+  }
+  const t=await dlg({title:'Área do admin',text:'Digite o PIN do administrador.',input:true,ok:'Entrar'});
+  if(t===null)return false;if(await hash(t)===cfg.pin){adminOk=true;return true}
+  await dlg({title:'PIN incorreto',cancel:null});return false;
+}
+
+/* abas */
+let tab='ponto';
+async function show(t){
+  if(t!=='ponto'&&!(await pin()))return;
+  tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['ponto','cad','reg','cfg'].forEach(x=>$('s-'+x).hidden=x!==t);
+  if(t==='ponto')renderHoje();if(t==='cad')renderFuncs();if(t==='reg')renderRegs();
+  if(t==='cfg'){$('cLim').value=String(cfg.lim);$('bkpInfo').textContent=funcsRaw.length+' funcionários e '+regs.length+' registros neste aparelho.'}
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+/* cadastro */
+let amostras=[];
+function updCad(){
+  [...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=String(i+1)});
+  $('bSalvar').disabled=!(amostras.length>=3&&$('fNome').value.trim()&&$('fLgpd').checked);
+  $('bFoto').disabled=amostras.length>=3;
+}
+function addAmostra({c,det}){
+  if(!det){$('capMsg').textContent='Não achei um rosto nessa foto. Tire outra, de frente.';return}
+  const th=document.createElement('canvas');th.width=th.height=144;recorte(c,det,th);
+  const m=melhor(det.descriptor);amostras.push({d:Array.from(det.descriptor),thumb:th});
+  $('capMsg').textContent=m.f&&m.d<0.45?'Atenção: esse rosto parece com '+m.f.nome+', que já está cadastrado.':'Foto '+amostras.length+' de 3 ok.';
+  updCad();
+}
+$('bFoto').onclick=async()=>{
+  if(!ready){$('capMsg').textContent='Aguarde o reconhecimento facial carregar.';return}
+  const r=await capturar('Foto '+(amostras.length+1)+' de 3');if(r)addAmostra(r);
+};
+$('inGal').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!ready){$('capMsg').textContent='Aguarde o reconhecimento facial carregar.';return}
+  for(const f of files){if(amostras.length>=3)break;$('capMsg').textContent='Analisando foto…';try{addAmostra(await analisarArquivo(f))}catch(err){$('capMsg').textContent='Erro ao ler a foto.'}}
+};
+$('fNome').addEventListener('input',updCad);$('fLgpd').addEventListener('change',updCad);
+function limpar(){amostras=[];$('fNome').value='';$('fFunc').value='';$('fLgpd').checked=false;$('capMsg').textContent='Rosto de frente, sem boné nem óculos escuros, com boa luz. Mude um pouco o ângulo entre as fotos.';updCad()}
+$('bLimpar').onclick=limpar;
+$('bSalvar').onclick=async()=>{
+  const nome=$('fNome').value.trim();
+  if(funcs.some(f=>f.nome.toLowerCase()===nome.toLowerCase())&&!(await dlg({title:'Nome repetido',text:'Já existe '+nome+'. Cadastrar mesmo assim?',ok:'Cadastrar'})))return;
+  funcsRaw.push({id:uid(),nome,func:$('fFunc').value.trim(),d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true});
+  if(saveFuncs()){syncFuncs();toast(nome+' cadastrado(a)');limpar();renderFuncs()}
+};
+function renderFuncs(){
+  $('nFunc').textContent='('+funcs.length+')';
+  const l=[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  $('lFunc').innerHTML=l.length?l.map(f=>`<li><span><b>${esc(f.nome)}</b><br><span class="hint">${esc(f.func||'—')} · desde ${dBR(dk(f.em||0))}</span></span><button class="del" data-id="${esc(f.id)}">Excluir</button></li>`).join(''):'<li class="empty">Ninguém cadastrado ainda.</li>';
+}
+$('lFunc').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;const f=funcs.find(x=>x.id===b.dataset.id);if(!f)return;
+  if(await dlg({title:'Excluir '+f.nome+'?',text:'Os registros de ponto dele continuam guardados.',ok:'Excluir'})){funcsRaw=funcsRaw.filter(x=>x.id!==f.id);saveFuncs();syncFuncs();renderFuncs()}
+});
+
+/* registros */
+$('rDe').value=dk(Date.now());$('rAte').value=dk(Date.now());
+function filtrados(){const de=$('rDe').value||'2000-01-01',ate=$('rAte').value||'2999-12-31',q=$('rQuem').value;return regs.filter(r=>r.dia>=de&&r.dia<=ate&&(!q||r.fid===q)).sort((a,b)=>a.ts-b.ts)}
+function renderRegs(){
+  const sel=$('rQuem').value,nomes=[...new Map(regs.map(r=>[r.fid,r.nome])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
+  $('rQuem').innerHTML='<option value="">Todos</option>'+nomes.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('');
+  if(nomes.some(([id])=>id===sel))$('rQuem').value=sel;
+  const f=filtrados(),g=new Map();
+  for(const r of f){const k=r.dia+'|'+r.fid;if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+  const res=[...g.values()].map(rs=>{let ent=null,tot=0;for(const r of rs){if(r.tipo==='Entrada')ent=r.ts;else if(ent!==null){tot+=r.ts-ent;ent=null}}
+    const e=rs.find(r=>r.tipo==='Entrada'),s=[...rs].reverse().find(r=>r.tipo==='Saída');
+    return {dia:rs[0].dia,nome:rs[0].nome,e:e?hm(e.ts):'—',s:s?hm(s.ts):'—',tot:tot?dur(tot):'—',ab:ent!==null}});
+  $('tRes').innerHTML=res.length?'<tr><th>Dia</th><th>Nome</th><th>1ª entrada</th><th>Última saída</th><th class="n">Horas</th></tr>'+res.map(x=>`<tr><td>${dBR(x.dia)}</td><td>${esc(x.nome)}</td><td class="t">${x.e}</td><td class="t">${x.s}</td><td class="n">${x.tot}${x.ab?' <span class="hint">(em aberto)</span>':''}</td></tr>`).join(''):'<tr><td class="empty">Nenhum registro no período.</td></tr>';
+  $('tReg').innerHTML=f.length?'<tr><th>Data</th><th>Hora</th><th>Nome</th><th>Tipo</th><th class="n">Semelhança</th><th></th></tr>'+[...f].reverse().map(r=>`<tr><td>${dBR(r.dia)}</td><td class="t">${hm(r.ts)}</td><td>${esc(r.nome)}</td><td><span class="tag ${r.tipo==='Entrada'?'e':'s'}">${esc(r.tipo)}</span></td><td class="n">${Number(r.sim)||0}%</td><td><button class="link del" data-r="${esc(r.id)}">apagar</button></td></tr>`).join(''):'<tr><td class="empty">Nenhum registro no período.</td></tr>';
+}
+['rDe','rAte','rQuem'].forEach(id=>$(id).addEventListener('change',renderRegs));
+$('tReg').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-r]');if(!b)return;
+  if(await dlg({title:'Apagar registro?',text:'Essa ação não pode ser desfeita.',ok:'Apagar'})){regs=regs.filter(r=>r.id!==b.dataset.r);saveRegs();renderRegs()}
+});
+function baixar(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('bCsv').onclick=()=>{
+  const f=filtrados();if(!f.length){toast('Nada para exportar no período');return}
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  baixar('ponto_'+$('rDe').value+'_a_'+$('rAte').value+'.csv','﻿'+[['Data','Hora','Nome','Função','Tipo','Semelhança %'].join(';'),...f.map(r=>[dBR(r.dia),hm(r.ts),q(r.nome),q(r.func||''),r.tipo,r.sim].join(';'))].join('\r\n'),'text/csv;charset=utf-8');
+};
+
+/* backup e ajustes */
+$('bExp').onclick=()=>baixar('backup_ponto_facial_'+dk(Date.now())+'.json',JSON.stringify({v:1,funcs:funcsRaw,regs,cfg:{lim:cfg.lim}}),'application/json');
+$('fImp').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const j=JSON.parse(await file.text());if(!Array.isArray(j.funcs)||!Array.isArray(j.regs))throw new Error('arquivo inválido');
+    if(!(await dlg({title:'Restaurar backup?',text:j.funcs.length+' funcionários e '+j.regs.length+' registros. Itens que já existem não são duplicados.',ok:'Restaurar'})))return;
+    const fi=new Set(funcsRaw.map(x=>x.id)),ri=new Set(regs.map(x=>x.id));
+    funcsRaw=funcsRaw.concat(j.funcs.filter(x=>x&&!fi.has(x.id)));regs=regs.concat(j.regs.filter(x=>x&&!ri.has(x.id)).map(r=>({...r,dia:r.dia||dk(r.ts)})));
+    if(saveFuncs()&&saveRegs()){syncFuncs();toast('Backup restaurado');show('cfg')}
+  }catch(err){await dlg({title:'Não consegui ler o backup',text:String(err.message||err),cancel:null})}
+};
+$('cLim').onchange=()=>{cfg.lim=Number($('cLim').value);saveCfg();toast('Rigor atualizado')};
+$('bPin').onclick=async()=>{const n=await dlg({title:'Novo PIN',text:'Mínimo 4 dígitos.',input:true,ok:'Salvar'});if(n===null)return;if(n.length<4){toast('PIN muito curto');return}cfg.pin=await hash(n);saveCfg();toast('PIN alterado')};
+$('bZerar').onclick=async()=>{
+  if(!(await dlg({title:'Apagar tudo?',text:'Apaga todos os funcionários e registros deste aparelho. Faça um backup antes.',ok:'Continuar'})))return;
+  const t=await dlg({title:'Confirme',text:'Digite APAGAR para confirmar.',input:true,ok:'Apagar tudo'});
+  if(t==='APAGAR'){funcsRaw=[];regs=[];saveFuncs();saveRegs();syncFuncs();show('cfg');toast('Tudo apagado')}
+};
+
+updCad();renderHoje();loadModels();
+}
+</script>
+</body>
+</html>
