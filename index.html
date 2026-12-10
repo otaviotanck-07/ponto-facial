@@ -148,7 +148,7 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
     <div class="card passo" id="p2" hidden>
       <div class="quem" id="quem"></div>
       <h3 id="p2t">Foto do rosto</h3><p class="sub" id="p2s"></p>
-      <div class="samples" id="samples" hidden><div>Frente</div><div>Um lado</div><div>Outro lado</div></div>
+      <div class="samples" id="samples" hidden><div>Rosto</div></div>
       <button class="pri shoot" id="bFoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="bFotoTxt">Tirar foto</span></button>
       <p class="msg" id="capMsg" style="margin-top:16px"></p>
       <div class="row" style="margin-top:18px"><button id="bVoltar2">Voltar</button><label class="btn" id="galWrap" hidden>Usar foto da galeria<input type="file" id="inGal" accept="image/*" multiple hidden></label></div>
@@ -401,12 +401,12 @@ function abrirP2(){
   const p=modo==='novo'?dados:sel;
   $('quem').innerHTML=`<span class="av">${esc(ini(p.nome))}</span><span><b>${esc(p.nome)}</b><small>${esc(p.func||'—')}${p.mat?' · mat. '+esc(p.mat):''}</small></span>`;
   $('capMsg').textContent='';$('capMsg').className='msg';
-  if(modo==='novo'){$('p2t').textContent='Fotos do rosto';$('p2s').textContent='Tire 3 fotos, sem boné nem óculos escuros e com boa luz: a 1ª de frente com o rosto centralizado, a 2ª com o rosto virado para um lado e a 3ª virado para o outro lado.';$('samples').hidden=false;$('galWrap').hidden=false;updP2()}
+  if(modo==='novo'){$('p2t').textContent='Foto do rosto';$('p2s').textContent='Tire 1 foto do rosto, de frente e centralizado, sem boné nem óculos escuros e com boa luz.';$('samples').hidden=false;$('galWrap').hidden=false;updP2()}
   else{$('p2t').textContent='Foto para conferir';$('p2s').textContent='Ao tocar no botão, permita a localização e tire uma foto de frente. O sistema confere se você está na obra e se o rosto é de '+sel.nome.split(' ')[0]+'.';$('samples').hidden=true;$('galWrap').hidden=true;$('bFotoTxt').textContent='Tirar foto';$('bFoto').disabled=false}
   mostrar('p2',2)}
 $('bVoltar2').onclick=()=>mostrar('p1b',1);
-function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent=['Frente','Um lado','Outro lado'][i]});
-  $('bFotoTxt').textContent=['Tirar foto 1: de frente','Tirar foto 2: virado para um lado','Tirar foto 3: virado para o outro lado'][Math.min(amostras.length,2)]}
+function updP2(){[...$('samples').children].forEach((el,i)=>{el.classList.toggle('f',i<amostras.length);if(i<amostras.length){if(!el.firstChild||el.firstChild.tagName!=='CANVAS'){el.textContent='';el.appendChild(amostras[i].thumb)}}else el.textContent='Rosto'});
+  $('bFotoTxt').textContent='Tirar foto do rosto'}
 const POSE=['Foto 1 de 3: rosto de frente, centralizado','Foto 2 de 3: vire o rosto para um lado','Foto 3 de 3: vire o rosto para o outro lado'];
 function yawOf(det){const p=det.landmarks.positions,m=(a,b)=>{let x=0,y=0;for(let k=a;k<=b;k++){x+=p[k].x;y+=p[k].y}return {x:x/(b-a+1),y:y/(b-a+1)}},L=m(36,41),R=m(42,47),dist=Math.hypot(R.x-L.x,R.y-L.y)||1;return (p[30].x-(L.x+R.x)/2)/dist}
 function msg(t,c){$('capMsg').textContent=t;$('capMsg').className='msg '+(c||'')}
@@ -417,11 +417,10 @@ async function processar(r){
   if(modo==='novo'){
     const x=melhor(det.descriptor);if(x.f&&x.d<0.45){msg('Esse rosto já está cadastrado como '+x.f.nome+'. Volte e escreva o nome e sobrenome igual ao cadastro.','bad');return}
     const k=amostras.length,y=yawOf(det);
-    if(k===0&&Math.abs(y)>0.12){msg('A foto 1 precisa ser de frente, com o rosto centralizado. Olhe direto para a câmera e tire de novo.','bad');return}
+    if(k===0&&Math.abs(y)>0.12){msg('A foto precisa ser de frente, com o rosto centralizado. Olhe direto para a câmera e tire de novo.','bad');return}
     if(k===1&&Math.abs(y)<0.09){msg('Na foto 2 vire um pouco mais o rosto para um dos lados e tire de novo.','bad');return}
     if(k===2&&(Math.abs(y)<0.09||Math.sign(y)===Math.sign(amostras[1].y))){msg('Na foto 3 vire o rosto para o OUTRO lado (o contrário da foto 2) e tire de novo.','bad');return}
     const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det,y});updP2();
-    if(amostras.length<3){msg(amostras.length===1?'Foto 1 ok! Agora vire o rosto um pouco para um lado.':'Foto 2 ok! Agora vire o rosto para o outro lado.','ok');return}
     const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
     if(!saveFuncs()){funcsRaw.pop();amostras.pop();updP2();return}
     syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');local=null;abrirP3(sel,0,amostras[0].src,amostras[0].det,'Cadastro feito, '+sel.nome.split(' ')[0]+'!');return}
@@ -435,7 +434,7 @@ async function tentarPend(){msg('Verificando sua localização…');$('bFoto').d
 $('bFoto').onclick=async()=>{if(!ready){toast('Aguarde o reconhecimento carregar');return}
   if(pend){tentarPend();return}
   if(modo==='ponto'){msg('Verificando sua localização…');$('bFoto').disabled=true;const L=await verificarLocal();$('bFoto').disabled=false;if(!L.ok){msg(L.motivo,'bad');return}local=L;msg('Localização confirmada: você está na obra.','ok')}
-  processar(await capturar(modo==='novo'?POSE[Math.min(amostras.length,2)]:'Foto para conferir'))};
+  processar(await capturar(modo==='novo'?'Foto do rosto: de frente e centralizado':'Foto para conferir'))};
 $('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!ready){toast('Aguarde o reconhecimento carregar');return}for(const f of fs){if(view!=='proc'||passoAtual!==2)break;try{$('busy').classList.add('open');await new Promise(z=>setTimeout(z,80));const r=await analisarArquivo(f);$('busy').classList.remove('open');await processar(r)}catch(err){$('busy').classList.remove('open');msg('Erro ao ler a foto.','bad')}}};
 
 const regsDia=k=>regs.filter(r=>r.dia===k).sort((a,b)=>a.ts-b.ts);
