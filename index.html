@@ -113,7 +113,8 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
 .done h2{margin:0;font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.15}
 .done .when{font:800 clamp(44px,9vw,64px)/1 Montserrat,sans-serif;margin:14px 0 4px;font-variant-numeric:tabular-nums}
 .pcard{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;align-items:center;text-align:left;background:var(--soft);border-radius:16px;padding:16px;margin:22px 0}
-.pcard canvas{width:88px;height:88px;border-radius:14px;background:#fff}
+.pcard canvas,.pcard img{width:88px;height:88px;border-radius:14px;background:#fff;object-fit:cover}
+img.av{object-fit:cover}
 .pcard b{font:800 20px/1.2 Montserrat,sans-serif;display:block}
 .pcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;font-size:14px}
 .pcard dt{color:var(--mut)}.pcard dd{margin:0;font-weight:600}
@@ -128,6 +129,17 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
     <div class="steps"><div id="st1" class="on">1. Seus dados</div><div id="st2">2. Foto</div><div id="st3">3. Bater ponto</div></div>
     <div class="load" id="load"><span class="spin"></span><span id="loadTxt">Carregando o reconhecimento facial…</span></div>
 
+    <div class="card passo" id="p0">
+      <h3>Bater ponto</h3><p class="sub">Toque no botão e olhe para a câmera. O sistema reconhece seu rosto e puxa seus dados sozinho.</p>
+      <button class="pri shoot" id="bPonto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Bater ponto</span></button>
+      <div class="novo"><span>Primeira vez aqui?</span><button class="dark" id="bCad">Fazer meu cadastro</button></div>
+    </div>
+    <div class="card passo done" id="pNao" hidden>
+      <div class="ring" style="background:var(--badbg)"><svg viewBox="0 0 24 24" fill="none" stroke="#d64545" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
+      <h2 id="naoTit">Rosto não reconhecido</h2><p class="hint" id="naoTxt"></p>
+      <div class="row" style="margin-top:20px"><button id="bNaoCad">Fazer meu cadastro</button><button class="pri" id="bNaoDe">Tentar de novo</button></div>
+      <button class="link" id="bNaoVolta" style="margin-top:10px">Voltar ao início</button>
+    </div>
     <div class="card passo" id="p1">
       <h3>Quem é você?</h3><p class="sub">Digite seu nome, sobrenome ou matrícula e toque no seu nome.</p>
       <input type="text" class="busca" id="busca" autocomplete="off" placeholder="Ex.: João da Silva ou 1234" aria-label="Nome ou matrícula">
@@ -137,12 +149,12 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
     </div>
 
     <div class="card passo" id="p1b" hidden>
-      <h3>Seus dados</h3><p class="sub">Preencha seus dados para bater o ponto. Campos com <span class="req">*</span> são obrigatórios.</p>
+      <h3>Cadastro: seus dados</h3><p class="sub">Só na primeira vez. Depois disso o ponto é batido só com o rosto. Campos com <span class="req">*</span> são obrigatórios.</p>
       <div class="row" style="margin-top:-16px"><div><label for="fNome">Nome <span class="req">*</span></label><input type="text" id="fNome" autocomplete="given-name"></div><div><label for="fSob">Sobrenome <span class="req">*</span></label><input type="text" id="fSob" autocomplete="family-name"></div></div>
       <label for="fFunc">Função <span class="req">*</span></label><select id="fFunc"><option value="">Escolha sua função</option></select>
       <div class="row" style="align-items:start"><div style="flex:0 1 200px"><label for="fNasc">Data de nascimento <span class="req">*</span></label><input type="date" id="fNasc"><small class="hint" id="fIdadeTxt" style="display:block;margin-top:4px"></small></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
       <label class="chk"><input type="checkbox" id="fLgpd"> Autorizo o uso da minha imagem facial apenas para controle de presença da obra (LGPD).</label>
-      <div class="row" style="margin-top:22px"><button class="pri" id="bNext" disabled>Continuar para a foto</button></div>
+      <div class="row" style="margin-top:22px"><button id="bCadCanc">Cancelar</button><button class="pri" id="bNext" disabled>Continuar para a foto</button></div>
     </div>
 
     <div class="card passo" id="p2" hidden>
@@ -252,7 +264,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--soft)}
 </style>
 <div class="ov" id="camOv"><div class="dlg camdlg" role="dialog" aria-modal="true" aria-labelledby="camT"><h3 id="camT">Foto</h3><div class="cam"><video id="v" playsinline muted></video><canvas id="vo"></canvas><div class="guide" id="guide"></div></div><p class="hint" id="camMsg"></p><div class="row"><button id="camC">Cancelar</button><label class="btn" id="camFile" hidden>Usar uma foto<input type="file" id="inCamFile" accept="image/*" capture="user" hidden></label><button class="pri" id="camO" disabled>Tirar foto</button></div></div></div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dX" style="margin:0"></p><input id="dI" type="password" inputmode="numeric" autocomplete="off" hidden><div class="row"><button id="dC">Cancelar</button><button class="pri" id="dO">OK</button></div></div></div>
-<div class="ov" id="busy" style="z-index:25"><div class="dlg" style="text-align:center;width:auto;padding:26px 34px"><span class="spin" style="display:inline-block;width:30px;height:30px;border-width:3px"></span><p style="margin:12px 0 0;font-weight:600;color:var(--navy)">Analisando a foto…</p></div></div>
+<div class="ov" id="busy" style="z-index:25"><div class="dlg" style="text-align:center;width:auto;padding:26px 34px"><span class="spin" style="display:inline-block;width:30px;height:30px;border-width:3px"></span><p id="busyTxt" style="margin:12px 0 0;font-weight:600;color:var(--navy)">Analisando a foto…</p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
@@ -364,15 +376,16 @@ async function verificarLocal(){
   catch(e){return {ok:false,motivo:e&&e.code===1?'Você precisa permitir a localização para bater o ponto. Libere a localização para este site nas configurações do navegador e tente de novo.':'Não consegui pegar sua localização. Ligue o GPS do celular e tente de novo.'}}
 }
 function cardPessoa(el,f,src,det){
-  el.innerHTML=`<canvas width="176" height="176"></canvas><div><b>${esc(f.nome)}</b><dl><dt>Função</dt><dd>${esc(f.func||'—')}</dd>${f.nasc?`<dt>Nascimento</dt><dd>${esc(dBR(f.nasc))} (${esc(calcIdade(f.nasc))} anos)</dd>`:f.idade?`<dt>Idade</dt><dd>${esc(f.idade)} anos</dd>`:''}${f.mat?`<dt>Matrícula</dt><dd>${esc(f.mat)}</dd>`:''}${f.eq?`<dt>Equipe</dt><dd>${esc(f.eq)}</dd>`:''}</dl></div>`;
-  recorte(src,det,el.querySelector('canvas'));
+  el.innerHTML=(okFoto(f.foto)?`<img src="${f.foto}" alt="">`:'<canvas width="176" height="176"></canvas>')+`<div><b>${esc(f.nome)}</b><dl><dt>Função</dt><dd>${esc(f.func||'—')}</dd>${f.nasc?`<dt>Nascimento</dt><dd>${esc(dBR(f.nasc))} (${esc(calcIdade(f.nasc))} anos)</dd>`:f.idade?`<dt>Idade</dt><dd>${esc(f.idade)} anos</dd>`:''}${f.mat?`<dt>Matrícula</dt><dd>${esc(f.mat)}</dd>`:''}${f.eq?`<dt>Equipe</dt><dd>${esc(f.eq)}</dd>`:''}${f.tel?`<dt>Telefone</dt><dd style="white-space:nowrap">${esc(f.tel)}</dd>`:''}<dt>Cadastro</dt><dd>${dBR(dk(f.em||Date.now()))}</dd></dl></div>`;
+  const cv=el.querySelector('canvas');if(cv)recorte(src,det,cv);
 }
 
 let passoAtual=1,modo='ponto',sel=null,dados=null,amostras=[],tentativas=0,cur=null,local=null,pend=null;
-function mostrar(id,n){['p1','p1b','p2','p3'].forEach(p=>$(p).hidden=p!==id);passoAtual=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n));
-  clearTimeout(ociosoT);if(id!=='p1b')ociosoT=setTimeout(()=>{if(view==='proc'&&!camOpen)reiniciar()},120000)}
+function etapas(c){const l=c?['1. Seus dados','2. Foto','3. Bater ponto']:['1. Foto','2. Seus dados','3. Bater ponto'];[1,2,3].forEach(i=>$('st'+i).textContent=l[i-1])}
+function mostrar(id,n){['p0','pNao','p1','p1b','p2','p3'].forEach(p=>$(p).hidden=p!==id);passoAtual=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n));
+  clearTimeout(ociosoT);if(!['p0','p1b'].includes(id))ociosoT=setTimeout(()=>{if(view==='proc'&&!camOpen)reiniciar()},120000)}
 function reiniciar(){sel=null;dados=null;amostras=[];tentativas=0;cur=null;local=null;pend=null;modo='ponto';$('busca').value='';$('pick').innerHTML='';$('pickMsg').textContent='';$('novoBox').classList.remove('destaque');
-  ['fNome','fSob','fNasc','fFunc','fTel'].forEach(id=>$(id).value='');$('fIdadeTxt').textContent='';$('fLgpd').checked=false;updP1b();mostrar('p1b',1);go('proc')}
+  ['fNome','fSob','fNasc','fFunc','fTel'].forEach(id=>$(id).value='');$('fIdadeTxt').textContent='';$('fLgpd').checked=false;updP1b();etapas(false);mostrar('p0',1);go('proc')}
 
 function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('destaque');
   if(q.length<2){$('pick').innerHTML='';$('pickMsg').textContent=funcs.length?'':'Ninguém cadastrado ainda neste aparelho. Toque em Fazer meu cadastro.';return}
@@ -382,6 +395,23 @@ function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('
 $('busca').addEventListener('input',buscar);
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=pessoa(b.dataset.id);if(!f)return;sel=f;modo='ponto';tentativas=0;abrirP2()});
 $('bNovo').onclick=()=>{const q=$('busca').value.trim().replace(/\s+/g,' ');if(q&&!/^\d+$/.test(q)){const i=q.indexOf(' ');$('fNome').value=i<0?q:q.slice(0,i);$('fSob').value=i<0?'':q.slice(i+1)}updP1b();mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)};
+const okFoto=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const av=f=>okFoto(f.foto)?`<img class="av" src="${f.foto}" alt="">`:`<span class="av">${esc(ini(f.nome))}</span>`;
+function fotoDe(c,det){const t=document.createElement('canvas');t.width=t.height=200;recorte(c,det,t);return t.toDataURL('image/jpeg',0.8)}
+function abrirCad(){['fNome','fSob','fNasc','fFunc','fTel'].forEach(id=>$(id).value='');$('fIdadeTxt').textContent='';$('fLgpd').checked=false;updP1b();modo='novo';amostras=[];etapas(true);mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)}
+$('bCad').onclick=abrirCad;$('bNaoCad').onclick=abrirCad;$('bCadCanc').onclick=()=>reiniciar();$('bNaoVolta').onclick=()=>reiniciar();
+function naoRec(t,x,cad){$('naoTit').textContent=t;$('naoTxt').textContent=x;$('bNaoCad').hidden=!cad;mostrar('pNao',1)}
+async function baterPonto(){
+  if(!ready){toast('Aguarde o reconhecimento carregar');return}
+  const r=await capturar('Bater ponto: olhe para a câmera');if(!r)return;const {c,det}=r;
+  if(!det)return naoRec('Sem rosto na foto','Não achei um rosto. Tente de novo, de frente para a câmera e com boa luz.',false);
+  const m=funcs.length?melhor(det.descriptor):{f:null,d:9};
+  if(!m.f||m.d>=cfg.lim)return naoRec('Rosto não reconhecido','Não encontramos seu cadastro. Tente de novo, de frente para a câmera. Se é sua primeira vez, faça o cadastro.',true);
+  $('busyTxt').textContent='Verificando sua localização…';$('busy').classList.add('open');const L=await verificarLocal();$('busy').classList.remove('open');$('busyTxt').textContent='Analisando a foto…';
+  if(!L.ok)return naoRec('Fora da obra',L.motivo,false);
+  local=L;sel=m.f;const raw=funcsRaw.find(x=>x.id===sel.id);if(raw&&!okFoto(raw.foto)){raw.foto=fotoDe(c,det);saveFuncs();syncFuncs();sel=pessoa(raw.id)}
+  abrirP3(sel,m.d,c,det)}
+$('bPonto').onclick=baterPonto;$('bNaoDe').onclick=baterPonto;
 const calcIdade=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return NaN;const [y,m,d]=v.split('-').map(Number),h=new Date();let a=h.getFullYear()-y;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))a--;return a};
 const idadeOk=()=>{const n=calcIdade($('fNasc').value);$('fIdadeTxt').textContent=isNaN(n)?'':(n>=14&&n<=90?n+' anos':'Data inválida');return n>=14&&n<=90};
 function updP1b(){const ok=idadeOk();$('bNext').disabled=!($('fNome').value.trim().length>=2&&$('fSob').value.trim().length>=2&&ok&&$('fFunc').value.trim()&&$('fLgpd').checked)}
@@ -394,7 +424,7 @@ $('bNext').onclick=()=>{
   const pnome=$('fNome').value.trim().replace(/\s+/g,' '),snome=$('fSob').value.trim().replace(/\s+/g,' '),nome=pnome+' '+snome;
   const dd={nome,pnome,snome,nasc:$('fNasc').value,idade:calcIdade($('fNasc').value),func:$('fFunc').value.trim(),tel:$('fTel').value.trim()};
   const ex=funcs.find(f=>norm(f.nome)===norm(nome));
-  if(ex){const raw=funcsRaw.find(x=>x.id===ex.id);Object.assign(raw,{pnome,snome,nasc:dd.nasc,idade:dd.idade,func:dd.func,tel:dd.tel||raw.tel||''});saveFuncs();syncFuncs();sel=pessoa(ex.id);modo='ponto';tentativas=0;abrirP2();return}
+  if(ex){dlg({title:'Você já tem cadastro',text:nome+' já está cadastrado. Volte e toque em Bater ponto: o sistema reconhece seu rosto. Se não reconhecer, procure o RH.',cancel:null});return}
   dados={nome,pnome,snome,nasc:dd.nasc,idade:dd.idade,func:$('fFunc').value.trim(),tel:$('fTel').value.trim()};modo='novo';amostras=[];abrirP2()};
 
 function abrirP2(){
@@ -421,7 +451,7 @@ async function processar(r){
     if(k===1&&Math.abs(y)<0.09){msg('Na foto 2 vire um pouco mais o rosto para um dos lados e tire de novo.','bad');return}
     if(k===2&&(Math.abs(y)<0.09||Math.sign(y)===Math.sign(amostras[1].y))){msg('Na foto 3 vire o rosto para o OUTRO lado (o contrário da foto 2) e tire de novo.','bad');return}
     const th=document.createElement('canvas');th.width=th.height=176;recorte(c,det,th);amostras.push({d:Array.from(det.descriptor),thumb:th,src:c,det,y});updP2();
-    const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
+    const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),foto:fotoDe(amostras[0].src,amostras[0].det),em:Date.now(),lgpd:true};funcsRaw.push(f);
     if(!saveFuncs()){funcsRaw.pop();amostras.pop();updP2();return}
     syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');local=null;abrirP3(sel,0,amostras[0].src,amostras[0].det,'Cadastro feito, '+sel.nome.split(' ')[0]+'!');return}
   const m=melhor(det.descriptor);let dSel=9;for(const s of sel.ds)dSel=Math.min(dSel,faceapi.euclideanDistance(det.descriptor,s));
@@ -460,13 +490,13 @@ function resumo(k){const g=new Map();for(const r of regsDia(k)){if(!g.has(r.fid)
     return {fid,p,e:e?hm(e.ts):'—',s:s?hm(s.ts):'—',tot:tot?dur(tot):'—',ab:ent!==null,n:rs.length}}).sort((a,b)=>a.p.nome.localeCompare(b.p.nome,'pt-BR'))}
 function renderDia(){const k=$('dDia').value||dk(Date.now()),rs=resumo(k);
   $('kPres').textContent=rs.length;$('kAb').textContent=rs.filter(x=>x.ab).length;$('kBat').textContent=regsDia(k).length;
-  $('plist').innerHTML=rs.length?rs.map(x=>`<div class="prow"><span class="person"><span class="av">${esc(ini(x.p.nome))}</span><span><b>${esc(x.p.nome)}</b><small>${esc(x.p.func||'—')}${x.p.mat?' · mat. '+esc(x.p.mat):''}</small></span></span><span class="c"><small>Entrada</small><span class="t">${x.e}</span></span><span class="c"><small>Saída</small><span class="t">${x.s}</span></span><span class="c"><small>Horas</small>${x.ab?'<span class="tag e">Na obra</span>':`<span class="t">${x.tot}</span>`}</span></div>`).join(''):'<div class="card empty">Nenhum registro em '+dBR(k)+'.</div>'}
+  $('plist').innerHTML=rs.length?rs.map(x=>`<div class="prow"><span class="person">${av(x.p)}<span><b>${esc(x.p.nome)}</b><small>${esc(x.p.func||'—')}${x.p.mat?' · mat. '+esc(x.p.mat):''}</small></span></span><span class="c"><small>Entrada</small><span class="t">${x.e}</span></span><span class="c"><small>Saída</small><span class="t">${x.s}</span></span><span class="c"><small>Horas</small>${x.ab?'<span class="tag e">Na obra</span>':`<span class="t">${x.tot}</span>`}</span></div>`).join(''):'<div class="card empty">Nenhum registro em '+dBR(k)+'.</div>'}
 $('dDia').addEventListener('change',renderDia);$('bHoje').onclick=()=>{$('dDia').value=dk(Date.now());renderDia()};
 
 $('subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#subtabs button').forEach(x=>x.classList.toggle('on',x===b));['func','rel','cfg'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);renderAdmin()});
 function renderAdmin(){
   $('nFunc').textContent='('+funcs.length+')';
-  $('lFunc').innerHTML=funcs.length?[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<li><span class="person"><span class="av">${esc(ini(f.nome))}</span><span><b>${esc(f.nome)}</b><br><span class="hint">${esc(f.func||'—')}${f.nasc?' · nasc. '+esc(dBR(f.nasc))+' ('+esc(calcIdade(f.nasc))+' anos)':f.idade?' · '+esc(f.idade)+' anos':''}${f.mat?' · mat. '+esc(f.mat):''}${f.tel?' · '+esc(f.tel):''}${f.eq?' · '+esc(f.eq):''} · desde ${dBR(dk(f.em||0))}</span></span></span><button class="del" data-id="${esc(f.id)}">Excluir</button></li>`).join(''):'<li class="empty">Ninguém cadastrado ainda.</li>';
+  $('lFunc').innerHTML=funcs.length?[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<li><span class="person">${av(f)}<span><b>${esc(f.nome)}</b><br><span class="hint">${esc(f.func||'—')}${f.nasc?' · nasc. '+esc(dBR(f.nasc))+' ('+esc(calcIdade(f.nasc))+' anos)':f.idade?' · '+esc(f.idade)+' anos':''}${f.mat?' · mat. '+esc(f.mat):''}${f.tel?' · '+esc(f.tel):''}${f.eq?' · '+esc(f.eq):''} · desde ${dBR(dk(f.em||0))}</span></span></span><button class="del" data-id="${esc(f.id)}">Excluir</button></li>`).join(''):'<li class="empty">Ninguém cadastrado ainda.</li>';
   if(!$('rDe').value){$('rDe').value=dk(Date.now());$('rAte').value=dk(Date.now())}
   const sel2=$('rQuem').value;$('rQuem').innerHTML='<option value="">Todos</option>'+[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('rQuem').value=funcs.some(f=>f.id===sel2)?sel2:'';
   const f=filtrados();
