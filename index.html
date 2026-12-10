@@ -424,7 +424,7 @@ async function processar(r){
     if(amostras.length<3){msg(amostras.length===1?'Foto 1 ok! Agora vire o rosto um pouco para um lado.':'Foto 2 ok! Agora vire o rosto para o outro lado.','ok');return}
     const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
     if(!saveFuncs()){funcsRaw.pop();amostras.pop();updP2();return}
-    syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');pend={f:sel,d:0,c:amostras[0].src,det:amostras[0].det,ola:'Cadastro feito, '+sel.nome.split(' ')[0]+'!'};tentarPend();return}
+    syncFuncs();sel=pessoa(f.id);toast('Cadastro concluído');local=null;abrirP3(sel,0,amostras[0].src,amostras[0].det,'Cadastro feito, '+sel.nome.split(' ')[0]+'!');return}
   const m=melhor(det.descriptor);let dSel=9;for(const s of sel.ds)dSel=Math.min(dSel,faceapi.euclideanDistance(det.descriptor,s));
   if(m.f&&m.f.id===sel.id&&dSel<cfg.lim){abrirP3(sel,dSel,c,det);return}
   tentativas++;msg(tentativas>=3?'A foto não confere com o cadastro de '+sel.nome+'. Procure o RH ou o encarregado.':'A foto não confere com o cadastro de '+sel.nome.split(' ')[0]+'. Tente de novo, de frente para a câmera. Tentativa '+tentativas+' de 3.','bad');
