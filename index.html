@@ -140,7 +140,7 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
       <h3>Seus dados</h3><p class="sub">Preencha seus dados para bater o ponto. Campos com <span class="req">*</span> são obrigatórios.</p>
       <div class="row" style="margin-top:-16px"><div><label for="fNome">Nome <span class="req">*</span></label><input type="text" id="fNome" autocomplete="given-name"></div><div><label for="fSob">Sobrenome <span class="req">*</span></label><input type="text" id="fSob" autocomplete="family-name"></div></div>
       <label for="fFunc">Função <span class="req">*</span></label><select id="fFunc"><option value="">Escolha sua função</option></select>
-      <div class="row" style="align-items:start"><div style="flex:0 1 200px"><label for="fNasc">Data de nascimento <span class="req">*</span></label><input type="date" id="fNasc"><small class="hint" id="fIdadeTxt" style="display:block;margin-top:4px"></small></div><div><label for="fMat">Matrícula</label><input type="text" id="fMat" inputmode="numeric" autocomplete="off"></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
+      <div class="row" style="align-items:start"><div style="flex:0 1 200px"><label for="fNasc">Data de nascimento <span class="req">*</span></label><input type="date" id="fNasc"><small class="hint" id="fIdadeTxt" style="display:block;margin-top:4px"></small></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
       <label class="chk"><input type="checkbox" id="fLgpd"> Autorizo o uso da minha imagem facial apenas para controle de presença da obra (LGPD).</label>
       <div class="row" style="margin-top:22px"><button class="pri" id="bNext" disabled>Continuar para a foto</button></div>
     </div>
@@ -371,7 +371,7 @@ let passoAtual=1,modo='ponto',sel=null,dados=null,amostras=[],tentativas=0,cur=n
 function mostrar(id,n){['p1','p1b','p2','p3'].forEach(p=>$(p).hidden=p!==id);passoAtual=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n));
   clearTimeout(ociosoT);if(id!=='p1b')ociosoT=setTimeout(()=>{if(view==='proc'&&!camOpen)reiniciar()},120000)}
 function reiniciar(){sel=null;dados=null;amostras=[];tentativas=0;cur=null;local=null;pend=null;modo='ponto';$('busca').value='';$('pick').innerHTML='';$('pickMsg').textContent='';$('novoBox').classList.remove('destaque');
-  ['fNome','fSob','fNasc','fFunc','fMat','fTel'].forEach(id=>$(id).value='');$('fIdadeTxt').textContent='';$('fLgpd').checked=false;updP1b();mostrar('p1b',1);go('proc')}
+  ['fNome','fSob','fNasc','fFunc','fTel'].forEach(id=>$(id).value='');$('fIdadeTxt').textContent='';$('fLgpd').checked=false;updP1b();mostrar('p1b',1);go('proc')}
 
 function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('destaque');
   if(q.length<2){$('pick').innerHTML='';$('pickMsg').textContent=funcs.length?'':'Ninguém cadastrado ainda neste aparelho. Toque em Fazer meu cadastro.';return}
@@ -380,7 +380,7 @@ function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('
   $('pickMsg').textContent=r.length?'':'Nenhum cadastro com esse nome ou matrícula.';if(!r.length)$('novoBox').classList.add('destaque')}
 $('busca').addEventListener('input',buscar);
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=pessoa(b.dataset.id);if(!f)return;sel=f;modo='ponto';tentativas=0;abrirP2()});
-$('bNovo').onclick=()=>{const q=$('busca').value.trim().replace(/\s+/g,' ');if(q&&!/^\d+$/.test(q)){const i=q.indexOf(' ');$('fNome').value=i<0?q:q.slice(0,i);$('fSob').value=i<0?'':q.slice(i+1)}else if(/^\d+$/.test(q))$('fMat').value=q;updP1b();mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)};
+$('bNovo').onclick=()=>{const q=$('busca').value.trim().replace(/\s+/g,' ');if(q&&!/^\d+$/.test(q)){const i=q.indexOf(' ');$('fNome').value=i<0?q:q.slice(0,i);$('fSob').value=i<0?'':q.slice(i+1)}updP1b();mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)};
 const calcIdade=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return NaN;const [y,m,d]=v.split('-').map(Number),h=new Date();let a=h.getFullYear()-y;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))a--;return a};
 const idadeOk=()=>{const n=calcIdade($('fNasc').value);$('fIdadeTxt').textContent=isNaN(n)?'':(n>=14&&n<=90?n+' anos':'Data inválida');return n>=14&&n<=90};
 function updP1b(){const ok=idadeOk();$('bNext').disabled=!($('fNome').value.trim().length>=2&&$('fSob').value.trim().length>=2&&ok&&$('fFunc').value.trim()&&$('fLgpd').checked)}
@@ -391,10 +391,10 @@ function encherFuncoes(){const s=$('fFunc'),v=s.value;s.innerHTML='<option value
 encherFuncoes();$('fLgpd').addEventListener('change',updP1b);
 $('bNext').onclick=()=>{
   const pnome=$('fNome').value.trim().replace(/\s+/g,' '),snome=$('fSob').value.trim().replace(/\s+/g,' '),nome=pnome+' '+snome;
-  const dd={nome,pnome,snome,nasc:$('fNasc').value,idade:calcIdade($('fNasc').value),func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim()};
+  const dd={nome,pnome,snome,nasc:$('fNasc').value,idade:calcIdade($('fNasc').value),func:$('fFunc').value.trim(),tel:$('fTel').value.trim()};
   const ex=funcs.find(f=>norm(f.nome)===norm(nome));
-  if(ex){const raw=funcsRaw.find(x=>x.id===ex.id);Object.assign(raw,{pnome,snome,nasc:dd.nasc,idade:dd.idade,func:dd.func,mat:dd.mat||raw.mat||'',tel:dd.tel||raw.tel||''});saveFuncs();syncFuncs();sel=pessoa(ex.id);modo='ponto';tentativas=0;abrirP2();return}
-  dados={nome,pnome,snome,nasc:dd.nasc,idade:dd.idade,func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim()};modo='novo';amostras=[];abrirP2()};
+  if(ex){const raw=funcsRaw.find(x=>x.id===ex.id);Object.assign(raw,{pnome,snome,nasc:dd.nasc,idade:dd.idade,func:dd.func,tel:dd.tel||raw.tel||''});saveFuncs();syncFuncs();sel=pessoa(ex.id);modo='ponto';tentativas=0;abrirP2();return}
+  dados={nome,pnome,snome,nasc:dd.nasc,idade:dd.idade,func:$('fFunc').value.trim(),tel:$('fTel').value.trim()};modo='novo';amostras=[];abrirP2()};
 
 function abrirP2(){
   const p=modo==='novo'?dados:sel;
