@@ -96,6 +96,34 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,2
 </section>
 
 <style>
+.boas{max-width:760px;margin:0 auto;text-align:center}
+.boas .logo{width:84px;height:84px;border-radius:24px;background:var(--green);display:grid;place-items:center;margin:8px auto 22px;box-shadow:0 12px 30px rgba(0,206,117,.35);animation:pop .6s var(--ease)}
+.boas h2{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.boas>p{color:var(--mut);font-size:17px;margin:12px auto 30px;max-width:520px}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px;text-align:left}
+@media(max-width:640px){.passos{grid-template-columns:minmax(0,1fr)}}
+.passo{background:var(--soft);border-radius:18px;padding:20px;animation:entra .5s var(--ease) both}
+.passo:nth-child(2){animation-delay:.08s}.passo:nth-child(3){animation-delay:.16s}
+.passo i{font:800 15px Montserrat,sans-serif;font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;margin-bottom:12px}
+.passo b{display:block;font-size:16px}.passo span{font-size:14px;color:var(--mut)}
+.boas .pri{width:100%;max-width:420px;min-height:64px;font:800 20px Montserrat,sans-serif;box-shadow:0 10px 30px rgba(0,206,117,.3)}
+</style>
+<section class="view" id="v-boas" hidden>
+  <div class="boas">
+    <div class="logo"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#102b42" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+    <h2>Bem-vindo ao Ponto facial</h2>
+    <p>Aqui você bate o ponto da obra só com o rosto. Antes, faça seu primeiro acesso: leva 1 minuto.</p>
+    <div class="passos">
+      <div class="passo"><i>1</i><b>Seus dados</b><span>Nome, função, matrícula e equipe.</span></div>
+      <div class="passo"><i>2</i><b>Foto do rosto</b><span>3 fotos de frente, com boa luz.</span></div>
+      <div class="passo"><i>3</i><b>Bata o ponto</b><span>Foto, confirma e pronto.</span></div>
+    </div>
+    <button class="pri" id="bBoasCad">Começar meu cadastro</button>
+    <p style="margin:16px 0 0"><button class="link" id="bJaTenho">Já tenho cadastro</button></p>
+  </div>
+</section>
+
+<style>
 .steps{display:flex;gap:8px;margin:0 0 24px}
 .steps div{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--mut)}
 .steps div::before{content:"";display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:8px;transition:background .4s}
@@ -384,7 +412,7 @@ $('inGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
   for(const f of fs){if(amostras.length>=3)break;try{addAmostra(await analisarArquivo(f))}catch(err){$('capMsg').textContent='Erro ao ler a foto.'}}};
 $('bSalvar').onclick=()=>{if(!dados||amostras.length<3)return;
   const f={id:uid(),...dados,d:amostras.map(a=>enc(a.d)),em:Date.now(),lgpd:true};funcsRaw.push(f);
-  if(!saveFuncs()){funcsRaw.pop();return}syncFuncs();passo(3);
+  if(!saveFuncs()){funcsRaw.pop();return}syncFuncs();LS.set('rp_visto',true);passo(3);
   const a=amostras[0];cardPessoa($('okCard'),f,a.src,a.det);ultimoCad=f.id;go('cadok')};
 let ultimoCad=null;
 $('bHome1').onclick=()=>go('inicio');$('bPrimeiro').onclick=()=>baterPonto();
@@ -454,6 +482,8 @@ $('bPin').onclick=async()=>{const n=await dlg({title:'Novo PIN',text:'Mínimo 4 
 $('bZerar').onclick=async()=>{if(!(await dlg({title:'Apagar tudo?',text:'Apaga todos os funcionários e registros deste aparelho. Faça um backup antes.',ok:'Continuar'})))return;
   if((await dlg({title:'Confirme',text:'Digite APAGAR para confirmar.',input:true,ok:'Apagar tudo'}))==='APAGAR'){funcsRaw=[];regs=[];saveFuncs();saveRegs();syncFuncs();renderAdmin();toast('Tudo apagado')}};
 
+$('bBoasCad').onclick=()=>$('bCad').click();$('bJaTenho').onclick=()=>{LS.set('rp_visto',true);go('inicio')};
+if(!LS.get('rp_visto',false))go('boas');
 $('dDia').value=dk(Date.now());loadModels();
 }
 </script>
