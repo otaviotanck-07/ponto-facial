@@ -139,9 +139,8 @@ ul.pick small{display:block;color:var(--mut);font-weight:500;font-size:13px}
     <div class="card passo" id="p1b" hidden>
       <h3>Cadastro</h3><p class="sub">Preencha seus dados. Campos com <span class="req">*</span> são obrigatórios.</p>
       <div class="row" style="margin-top:-16px"><div><label for="fNome">Nome <span class="req">*</span></label><input type="text" id="fNome" autocomplete="given-name"></div><div><label for="fSob">Sobrenome <span class="req">*</span></label><input type="text" id="fSob" autocomplete="family-name"></div></div>
-      <label for="fFunc">Função <span class="req">*</span></label><input type="text" id="fFunc" placeholder="Ex.: pedreiro, servente, armador" autocomplete="off">
+      <label for="fFunc">Função <span class="req">*</span></label><select id="fFunc"><option value="">Escolha sua função</option></select>
       <div class="row"><div style="flex:0 1 110px"><label for="fIdade">Idade <span class="req">*</span></label><input type="text" id="fIdade" inputmode="numeric" maxlength="2" placeholder="Ex.: 32"></div><div><label for="fMat">Matrícula</label><input type="text" id="fMat" inputmode="numeric" autocomplete="off"></div><div><label for="fTel">Telefone</label><input type="tel" id="fTel" placeholder="(00) 00000-0000" autocomplete="tel"></div></div>
-      <label for="fEq">Equipe / encarregado</label><input type="text" id="fEq" autocomplete="off">
       <label class="chk"><input type="checkbox" id="fLgpd"> Autorizo o uso da minha imagem facial apenas para controle de presença da obra (LGPD).</label>
       <div class="row" style="margin-top:22px"><button id="bVoltar1">Voltar</button><button class="pri" id="bNext" disabled>Continuar para a foto</button></div>
     </div>
@@ -224,6 +223,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--soft)}
   <div class="pane" id="p-cfg" hidden><div class="g2">
     <div class="card"><h3>Backup</h3><p class="sub">Os dados ficam neste aparelho. Faça backup toda semana e use o arquivo para passar os cadastros para outro aparelho.</p><div class="row"><button class="pri" id="bExp">Baixar backup</button><label class="btn">Restaurar backup<input type="file" id="fImp" accept=".json,application/json" hidden></label></div><p class="hint" id="bkpInfo" style="margin-top:14px"></p></div>
     <div class="card"><h3>Reconhecimento</h3><p class="sub">Quanto mais alto o rigor, menor a chance de confundir pessoas.</p><select id="cLim"><option value="0.45">Alto: menos chance de confundir</option><option value="0.5">Normal (recomendado)</option><option value="0.55">Baixo: reconhece mais fácil</option></select><div class="row" style="margin-top:18px"><button id="bPin">Trocar PIN</button><button class="del" id="bZerar">Apagar tudo</button></div></div>
+    <div class="card" style="grid-column:1/-1"><h3>Funções</h3><p class="sub">Opções que aparecem no cadastro. Uma por linha. Ninguém digita função, só escolhe da lista.</p><textarea id="cFuncs" rows="8" style="width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);color:var(--navy);resize:vertical"></textarea><div class="row" style="margin-top:14px"><button class="pri" id="bFuncSalvar">Salvar funções</button><button id="bFuncPadrao">Voltar à lista padrão</button></div></div>
     <div class="card" style="grid-column:1/-1"><h3>Local da obra</h3><p class="sub">O ponto só é aceito dentro deste raio. Configure estando na obra, ou cole as coordenadas do Google Maps.</p>
       <p class="msg" id="locInfo"></p>
       <div class="row" style="margin-top:14px"><button class="dark" id="bLocAqui">Usar minha localização atual</button><a class="btn" id="locMapa" href="#" target="_blank" rel="noopener" hidden>Ver no mapa</a></div>
@@ -371,7 +371,7 @@ let passoAtual=1,modo='ponto',sel=null,dados=null,amostras=[],tentativas=0,cur=n
 function mostrar(id,n){['p1','p1b','p2','p3'].forEach(p=>$(p).hidden=p!==id);passoAtual=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n));
   clearTimeout(ociosoT);if(id!=='p1')ociosoT=setTimeout(()=>{if(view==='proc'&&!camOpen)reiniciar()},120000)}
 function reiniciar(){sel=null;dados=null;amostras=[];tentativas=0;cur=null;local=null;pend=null;modo='ponto';$('busca').value='';$('pick').innerHTML='';$('pickMsg').textContent='';$('novoBox').classList.remove('destaque');
-  ['fNome','fSob','fIdade','fFunc','fMat','fTel','fEq'].forEach(id=>$(id).value='');$('fLgpd').checked=false;updP1b();mostrar('p1',1);go('proc')}
+  ['fNome','fSob','fIdade','fFunc','fMat','fTel'].forEach(id=>$(id).value='');$('fLgpd').checked=false;updP1b();mostrar('p1',1);go('proc')}
 
 function buscar(){const q=norm($('busca').value);$('novoBox').classList.remove('destaque');
   if(q.length<2){$('pick').innerHTML='';$('pickMsg').textContent=funcs.length?'':'Ninguém cadastrado ainda neste aparelho. Toque em Fazer meu cadastro.';return}
@@ -383,12 +383,16 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-id]
 $('bNovo').onclick=()=>{const q=$('busca').value.trim().replace(/\s+/g,' ');if(q&&!/^\d+$/.test(q)){const i=q.indexOf(' ');$('fNome').value=i<0?q:q.slice(0,i);$('fSob').value=i<0?'':q.slice(i+1)}else if(/^\d+$/.test(q))$('fMat').value=q;updP1b();mostrar('p1b',1);setTimeout(()=>$('fNome').focus(),200)};
 const idadeOk=()=>{const n=parseInt($('fIdade').value,10);return n>=14&&n<=90};
 function updP1b(){$('bNext').disabled=!($('fNome').value.trim().length>=2&&$('fSob').value.trim().length>=2&&idadeOk()&&$('fFunc').value.trim()&&$('fLgpd').checked)}
-['fNome','fSob','fIdade','fFunc'].forEach(id=>$(id).addEventListener('input',updP1b));$('fLgpd').addEventListener('change',updP1b);
+['fNome','fSob','fIdade'].forEach(id=>$(id).addEventListener('input',updP1b));$('fFunc').addEventListener('change',updP1b);
+const FUNC_PADRAO=['Ajudante','Almoxarife','Apontador','Armador','Carpinteiro','Eletricista','Encanador','Encarregado','Engenheiro','Mestre de obras','Motorista','Operador de máquinas','Pedreiro','Pintor','Servente','Soldador','Técnico de segurança','Topógrafo'];
+const funcoes=()=>Array.isArray(cfg.funcoes)&&cfg.funcoes.length?cfg.funcoes:FUNC_PADRAO;
+function encherFuncoes(){const s=$('fFunc'),v=s.value;s.innerHTML='<option value="">Escolha sua função</option>'+funcoes().map(f=>`<option>${esc(f)}</option>`).join('');s.value=funcoes().includes(v)?v:''}
+encherFuncoes();$('fLgpd').addEventListener('change',updP1b);
 $('bVoltar1').onclick=()=>mostrar('p1',1);
 $('bNext').onclick=()=>{
   const pnome=$('fNome').value.trim().replace(/\s+/g,' '),snome=$('fSob').value.trim().replace(/\s+/g,' '),nome=pnome+' '+snome;
   if(funcs.some(f=>norm(f.nome)===norm(nome))){dlg({title:'Nome já cadastrado',text:nome+' já tem cadastro. Volte, digite seu nome e toque nele. Se for outra pessoa com o mesmo nome, coloque o sobrenome completo.',cancel:null});return}
-  dados={nome,pnome,snome,idade:parseInt($('fIdade').value,10),func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim(),eq:$('fEq').value.trim()};modo='novo';amostras=[];abrirP2()};
+  dados={nome,pnome,snome,idade:parseInt($('fIdade').value,10),func:$('fFunc').value.trim(),mat:$('fMat').value.trim(),tel:$('fTel').value.trim()};modo='novo';amostras=[];abrirP2()};
 
 function abrirP2(){
   const p=modo==='novo'?dados:sel;
@@ -459,7 +463,7 @@ function renderAdmin(){
   const sel2=$('rQuem').value;$('rQuem').innerHTML='<option value="">Todos</option>'+[...funcs].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');$('rQuem').value=funcs.some(f=>f.id===sel2)?sel2:'';
   const f=filtrados();
   $('tReg').innerHTML=f.length?'<tr><th>Data</th><th>Hora</th><th>Nome</th><th>Função</th><th>Matrícula</th><th>Tipo</th><th>Semelhança</th><th>Distância da obra</th><th></th></tr>'+[...f].reverse().map(r=>{const p=pessoa(r.fid)||r;return `<tr><td>${dBR(r.dia)}</td><td class="t">${hm(r.ts)}</td><td>${esc(p.nome)}</td><td>${esc(p.func||'')}</td><td>${esc(p.mat||'')}</td><td><span class="tag ${r.tipo==='Entrada'?'e':'s'}">${esc(r.tipo)}</span></td><td>${r.sim!=null?r.sim+'%':'no cadastro'}</td><td>${r.dist!=null?fmtDist(r.dist):'—'}</td><td><button class="link del" data-r="${esc(r.id)}">apagar</button></td></tr>`}).join(''):'<tr><td class="empty">Nenhum registro no período.</td></tr>';
-  renderLocal();$('cLim').value=String(cfg.lim);$('bkpInfo').textContent=funcsRaw.length+' funcionários e '+regs.length+' registros neste aparelho.';
+  renderLocal();$('cFuncs').value=funcoes().join('\n');$('cLim').value=String(cfg.lim);$('bkpInfo').textContent=funcsRaw.length+' funcionários e '+regs.length+' registros neste aparelho.';
 }
 function filtrados(){const de=$('rDe').value||'2000-01-01',ate=$('rAte').value||'2999-12-31',q=$('rQuem').value;return regs.filter(r=>r.dia>=de&&r.dia<=ate&&(!q||r.fid===q)).sort((a,b)=>a.ts-b.ts)}
 ['rDe','rAte','rQuem'].forEach(id=>$(id).addEventListener('change',renderAdmin));
@@ -487,6 +491,8 @@ $('bLocSalvar').onclick=()=>{const m=$('cCoord').value.match(/(-?\d+(?:\.\d+)?)\
   if(!m){toast('Coordenadas inválidas. Ex.: -25.4284, -49.2733');return}const lat=+m[1],lng=+m[2];if(Math.abs(lat)>90||Math.abs(lng)>180){toast('Coordenadas fora do mapa');return}
   const raio=Math.min(5000,Math.max(30,parseInt($('cRaio').value,10)||200));cfg.obra={lat:+lat.toFixed(6),lng:+lng.toFixed(6),raio};delete cfg.semTrava;saveCfg();renderLocal();toast('Local da obra salvo')};
 $('bLocTirar').onclick=async()=>{if(await dlg({title:'Desligar a trava?',text:'O ponto vai ser aceito em qualquer lugar, inclusive fora da obra.',ok:'Desligar'})){cfg.semTrava=true;saveCfg();renderLocal()}};
+$('bFuncSalvar').onclick=()=>{const l=[...new Set($('cFuncs').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))];if(!l.length){toast('Coloque pelo menos uma função');return}cfg.funcoes=l;saveCfg();encherFuncoes();$('cFuncs').value=l.join('\n');toast('Funções salvas')};
+$('bFuncPadrao').onclick=()=>{delete cfg.funcoes;saveCfg();encherFuncoes();$('cFuncs').value=funcoes().join('\n');toast('Lista padrão restaurada')};
 $('cLim').onchange=()=>{cfg.lim=Number($('cLim').value);saveCfg();toast('Rigor atualizado')};
 $('bPin').onclick=async()=>{const n=await dlg({title:'Novo PIN',text:'Mínimo 4 dígitos.',input:true,ok:'Salvar'});if(n===null)return;if(n.length<4){toast('PIN muito curto');return}cfg.pin=await hash(n);saveCfg();toast('PIN alterado')};
 $('bZerar').onclick=async()=>{if(!(await dlg({title:'Apagar tudo?',text:'Apaga todos os funcionários e registros deste aparelho. Faça um backup antes.',ok:'Continuar'})))return;
